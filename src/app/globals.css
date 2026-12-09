@@ -1,41 +1,75 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   body {
-    @apply bg-[#F7F9FC] text-slate-900 dark:bg-[#0B132B] dark:text-slate-100 antialiased transition-colors duration-200;
+    @apply bg-[#F7F9FC] text-slate-900 dark:bg-[#040B1E] dark:text-slate-100 antialiased transition-colors duration-200;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(37, 99, 235, 0.22), transparent 42%),
+      radial-gradient(circle at 82% 85%, rgba(14, 165, 233, 0.16), transparent 45%);
+    background-attachment: fixed;
   }
 }
 
 @layer components {
   .cyber-card {
-    @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-[#3A506B]/60 dark:bg-[#1C2541]/90;
+    @apply rounded-[24px] border border-slate-200/80 bg-white shadow-sm transition-all duration-300 dark:border-[#60A5FA]/35 dark:backdrop-blur-2xl;
+  }
+
+  .dark .cyber-card {
+    background: linear-gradient(145deg, rgba(29, 78, 216, 0.24) 0%, rgba(11, 24, 62, 0.82) 55%, rgba(5, 13, 38, 0.94) 100%);
+    box-shadow:
+      inset 0 1px 1px rgba(191, 219, 254, 0.45),
+      inset 0 0 26px rgba(59, 130, 246, 0.34),
+      0 14px 36px rgba(2, 6, 23, 0.72),
+      0 0 18px rgba(37, 99, 235, 0.18);
+  }
+
+  .dark .cyber-card:hover {
+    border-color: rgba(147, 197, 253, 0.55);
+    box-shadow:
+      inset 0 1px 2px rgba(219, 234, 254, 0.6),
+      inset 0 0 32px rgba(59, 130, 246, 0.48),
+      0 16px 42px rgba(2, 6, 23, 0.8),
+      0 0 26px rgba(59, 130, 246, 0.28);
   }
 
   .cyber-input {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#5BC0DE] focus:ring-2 focus:ring-[#5BC0DE]/25 dark:border-[#3A506B] dark:bg-[#0B132B] dark:text-slate-100;
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#38BDF8] focus:ring-2 focus:ring-[#38BDF8]/25 dark:border-[#3B82F6]/35 dark:bg-[#050D24]/85 dark:text-slate-100;
   }
 
   .cyber-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#5BC0DE] px-4 py-2.5 text-sm font-semibold text-[#0B132B] transition hover:bg-[#77CCE5] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#38BDF8] to-[#3B82F6] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(56,189,248,0.35)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .cyber-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 dark:border-[#3A506B] dark:bg-[#1C2541] dark:text-slate-200 dark:hover:bg-[#263356];
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 dark:border-[#60A5FA]/35 dark:bg-[#0E1E4A]/70 dark:text-slate-100 dark:shadow-[inset_0_0_12px_rgba(59,130,246,0.22)] dark:hover:bg-[#172E6E]/80;
   }
 
   .glass-pill-input {
-    @apply w-full rounded-full border border-white/15 bg-white/[0.06] px-5 py-3.5 text-sm text-white placeholder-slate-400 outline-none transition focus:border-[#5BC0DE]/70 focus:bg-white/[0.09] focus:ring-2 focus:ring-[#5BC0DE]/25;
+    @apply w-full rounded-full border border-[#60A5FA]/30 bg-[#0A173B]/70 px-5 py-3.5 text-sm text-white placeholder-slate-400 outline-none backdrop-blur-xl transition focus:border-[#60A5FA]/80 focus:bg-[#0F2357]/80 focus:ring-2 focus:ring-[#3B82F6]/30;
   }
 
-  /* 2-rasm uslubidagi Neon Glass Ikonka konteyneri */
   .neon-icon-box {
-    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5BC0DE]/35 bg-gradient-to-br from-[#273866]/90 via-[#1C2541] to-[#131936] text-[#E2E8F0] shadow-[0_0_14px_rgba(91,192,222,0.22),inset_0_1px_1px_rgba(255,255,255,0.14)] transition-all duration-200;
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#60A5FA]/40 text-blue-100 backdrop-blur-xl transition-all duration-200;
+    background: linear-gradient(145deg, rgba(37, 99, 235, 0.35) 0%, rgba(10, 22, 58, 0.9) 100%);
+    box-shadow:
+      inset 0 1px 1px rgba(191, 219, 254, 0.45),
+      inset 0 0 12px rgba(59, 130, 246, 0.38),
+      0 0 12px rgba(37, 99, 235, 0.25);
   }
 
   .neon-icon-box-active {
-    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5BC0DE]/80 bg-gradient-to-br from-[#3A506B] via-[#1C2541] to-[#2B1F52] text-white shadow-[0_0_18px_rgba(91,192,222,0.45),inset_0_1px_2px_rgba(255,255,255,0.25)] transition-all duration-200;
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#93C5FD]/80 text-white backdrop-blur-xl transition-all duration-200;
+    background: linear-gradient(145deg, rgba(59, 130, 246, 0.6) 0%, rgba(15, 35, 88, 0.95) 100%);
+    box-shadow:
+      inset 0 1px 2px rgba(219, 234, 254, 0.7),
+      inset 0 0 16px rgba(96, 165, 250, 0.6),
+      0 0 18px rgba(59, 130, 246, 0.45);
   }
 }
 
@@ -45,7 +79,7 @@
 .glass-pill-input:-webkit-autofill,
 .glass-pill-input:-webkit-autofill:hover,
 .glass-pill-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #0b132b inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #08122e inset !important;
   -webkit-text-fill-color: #f8fafc !important;
   caret-color: #f8fafc !important;
   transition: background-color 5000s ease-in-out 0s;
