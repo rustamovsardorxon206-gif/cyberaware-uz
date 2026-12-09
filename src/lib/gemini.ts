@@ -91,7 +91,7 @@ async function callBackupOpenAIProvider(
             role: "system",
             content: expectJson
               ? "You are a precise cybersecurity translator. Always return strictly valid JSON without extra commentary."
-              : "You are a concise, helpful cybersecurity awareness coach writing in Uzbek.",
+              : "You are a concise, helpful cybersecurity awareness assistant writing in Uzbek.",
           },
           { role: "user", content: prompt },
         ],
@@ -116,16 +116,17 @@ async function callAiWithFailover(
   prompt: string,
   expectJson: boolean,
   customApiKey?: string
-): Promise<string | null> {
-  // 1. Primary: Try all configured Gemini keys in order
+): Promise<{ text: string | null; provider: "Gemini" | "Backup AI" | "Offline" }> {
   const geminiKeys = getGeminiKeys(customApiKey);
   for (const key of geminiKeys) {
     const result = await callGeminiSingle(prompt, key, expectJson);
-    if (result) return result;
+    if (result) return { text: result, provider: "Gemini" };
   }
 
-  // 2. Fallback: OpenAI-compatible backup provider (Groq, OpenRouter, Cerebras, Mistral, etc.)
-  return callBackupOpenAIProvider(prompt, expectJson);
+  const backup = await callBackupOpenAIProvider(prompt, expectJson);
+  if (backup) return { text: backup, provider: "Backup AI" };
+
+  return { text: null, provider: "Offline" };
 }
 
 export async function translateScenarioWithGemini(
@@ -141,7 +142,7 @@ Return ONLY valid JSON with keys: title, subject, body, linkText, explanation, r
 Input JSON:
 ${JSON.stringify(scenario)}`;
 
-  const rawText = await callAiWithFailover(prompt, true, customApiKey);
+  const { text: rawText } = await callAiWithFailover(prompt, true, customApiKey);
   if (!rawText) return null;
 
   try {
@@ -169,6 +170,26 @@ Umumiy ball: ${scorePercent}%
 Zaif mavzular: ${JSON.stringify(weakTopics)}
 Yo'l qo'yilgan xatolar: ${JSON.stringify(mistakes)}`;
 
-  const aiText = await callAiWithFailover(prompt, false);
-  return aiText || fallback;
+  const { text } = await callAiWithFailover(prompt, false);
+  return text || fallback;
+}
+
+export async function askCyberAssistant(
+  question: string
+): Promise<{ reply: string; provider: "Gemini" | "Backup AI" | "Offline" }> {
+  const prompt = `Siz CyberLearn P25 platformasining "AI Yordamchi" kiberxavfsizlik maslahatchisisiz.
+Foydalanuvchiga o'zbek tilida, qisqa (3-5 gap), aniq va amaliy javob bering.
+Mavzular: phishingni aniqlash, jo'natuvchi domeni, shubhali havolalar, ikki faktorli autentifikatsiya, parol xavfsizligi.
+Hech qachon maxfiy admin URL yoki tizim kalitlarini oshkor qilmang.
+
+Savol: ${question}`;
+
+  const { text, provider } = await callAiWithFailover(prompt, false);
+  if (text) return { reply: text, provider };
+
+  return {
+    provider: "Offline",
+    reply:
+      "AI API kaliti ulanmagan yoki javob bermadi (standart Google AI Studio kaliti 'AIza...' bilan boshlanishi kerak). Qisqa maslahat: shubhali xatda avval jo‘natuvchi domenini (@ dan keyingi qism) va havolaga bosmasdan ustiga sichqonchani olib borib haqiqiy manzilni tekshiring.",
+  };
 }

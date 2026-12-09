@@ -1,4 +1,4 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -16,6 +16,7 @@
 }
 
 @layer components {
+  /* Cobalt Liquid Glass Card */
   .cyber-card {
     @apply rounded-[24px] border border-slate-200/80 bg-white shadow-sm transition-all duration-300 dark:border-[#60A5FA]/35 dark:backdrop-blur-2xl;
   }
@@ -54,6 +55,7 @@
     @apply w-full rounded-full border border-[#60A5FA]/30 bg-[#0A173B]/70 px-5 py-3.5 text-sm text-white placeholder-slate-400 outline-none backdrop-blur-xl transition focus:border-[#60A5FA]/80 focus:bg-[#0F2357]/80 focus:ring-2 focus:ring-[#3B82F6]/30;
   }
 
+  /* Liquid Glass Icon Boxes */
   .neon-icon-box {
     @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#60A5FA]/40 text-blue-100 backdrop-blur-xl transition-all duration-200;
     background: linear-gradient(145deg, rgba(37, 99, 235, 0.35) 0%, rgba(10, 22, 58, 0.9) 100%);
