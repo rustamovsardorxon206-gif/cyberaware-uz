@@ -1,0 +1,265 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum Channel {
+  EMAIL
+  TELEGRAM
+  SMS
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  PAUSED_OFFLINE
+  LOCKED
+  COMPLETED
+}
+
+enum OtpPurpose {
+  REGISTER
+  RESET_PASSWORD
+}
+
+model Organization {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  createdAt   DateTime     @default(now())
+  users       User[]
+  groups      Group[]
+  topics      Topic[]
+  scenarios   Scenario[]
+  campaigns   Campaign[]
+  inviteLinks InviteLink[]
+}
+
+model User {
+  id              String        @id @default(cuid())
+  email           String        @unique
+  passwordHash    String
+  firstName       String
+  lastName        String
+  birthDate       String?
+  region          String?
+  district        String?
+  department      String?
+  position        String?
+  phone           String?
+  role            Role          @default(EMPLOYEE)
+  isActive        Boolean       @default(true)
+  emailVerifiedAt DateTime?
+  organizationId  String
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  groupMembers    GroupMember[]
+  attempts        Attempt[]
+  createdInvites  InviteLink[]
+  createdAt       DateTime      @default(now())
+
+  @@index([organizationId, role])
+}
+
+model Group {
+  id             String        @id @default(cuid())
+  name           String
+  description    String?
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members        GroupMember[]
+  campaigns      Campaign[]
+  inviteLinks    InviteLink[]
+  createdAt      DateTime      @default(now())
+
+  @@index([organizationId])
+}
+
+model GroupMember {
+  id        String   @id @default(cuid())
+  groupId   String
+  userId    String
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime @default(now())
+
+  @@unique([groupId, userId])
+}
+
+model InviteLink {
+  id             String       @id @default(cuid())
+  token          String       @unique
+  title          String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  groupId        String
+  group          Group        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  campaignId     String?
+  campaign       Campaign?    @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  maxUses        Int          @default(50)
+  usedCount      Int          @default(0)
+  allowedDomain  String?
+  isActive       Boolean      @default(true)
+  expiresAt      DateTime?
+  createdById    String
+  createdBy      User         @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId])
+}
+
+model VerificationCode {
+  id        String     @id @default(cuid())
+  email     String
+  codeHash  String
+  purpose   OtpPurpose
+  attempts  Int        @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime   @default(now())
+
+  @@index([email, purpose])
+}
+
+model Topic {
+  id             String       @id @default(cuid())
+  code           String
+  nameUz         String
+  nameRu         String?
+  nameEn         String?
+  description    String?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  scenarios      Scenario[]
+
+  @@unique([organizationId, code])
+}
+
+model Scenario {
+  id               String             @id @default(cuid())
+  topicId          String
+  topic            Topic              @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  organizationId   String
+  organization     Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  channel          Channel            @default(EMAIL)
+  difficulty       Difficulty         @default(MEDIUM)
+  points           Int                @default(2)
+  title            String
+  senderName       String
+  senderEmail      String
+  replyTo          String?
+  subject          String
+  body             String
+  linkText         String?
+  hiddenUrl        String?
+  attachmentName   String?
+  isPhishing       Boolean            @default(true)
+  redFlagTarget    String?            // "sender" | "link" | "attachment" | "urgency"
+  redFlagsJson     String             @default("[]")
+  explanation      String
+  translationsJson String             @default("{}") // Cached AI translations: { ru: {...}, en: {...} }
+  campaigns        CampaignScenario[]
+  answers          AttemptAnswer[]
+  createdAt        DateTime           @default(now())
+
+  @@index([organizationId, topicId])
+}
+
+model Campaign {
+  id              String             @id @default(cuid())
+  title           String
+  description     String?
+  organizationId  String
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  groupId         String
+  group           Group              @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  durationMinutes Int                @default(30)
+  passingScore    Int                @default(75)
+  randomizeOrder  Boolean            @default(true)
+  status          CampaignStatus     @default(ACTIVE)
+  startsAt        DateTime           @default(now())
+  endsAt          DateTime?
+  scenarios       CampaignScenario[]
+  attempts        Attempt[]
+  inviteLinks     InviteLink[]
+  createdAt       DateTime           @default(now())
+
+  @@index([organizationId, status])
+}
+
+model CampaignScenario {
+  id         String   @id @default(cuid())
+  campaignId String
+  scenarioId String
+  orderIndex Int      @default(0)
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  scenario   Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, scenarioId])
+}
+
+model Attempt {
+  id                  String          @id @default(cuid())
+  campaignId          String
+  campaign            Campaign        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId              String
+  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status              AttemptStatus   @default(IN_PROGRESS)
+  remainingSeconds    Int             @default(1800)
+  currentQuestionIdx  Int             @default(0)
+  scenarioOrderJson   String          @default("[]")
+  tabSwitchCount      Int             @default(0)
+  fullscreenExitCount Int             @default(0)
+  offlinePauseCount   Int             @default(0)
+  scorePercent        Int             @default(0)
+  earnedPoints        Int             @default(0)
+  maxPoints           Int             @default(0)
+  deviceInfo          String?
+  ipAddress           String?
+  telemetryEventsJson String          @default("[]")
+  telemetryZipBase64  String?
+  aiCoachSummary      String?
+  certificateCode     String?         @unique
+  lastHeartbeatAt     DateTime        @default(now())
+  startedAt           DateTime        @default(now())
+  completedAt         DateTime?
+  answers             AttemptAnswer[]
+
+  @@unique([campaignId, userId])
+  @@index([campaignId, status])
+}
+
+model AttemptAnswer {
+  id                 String   @id @default(cuid())
+  attemptId          String
+  attempt            Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  scenarioId         String
+  scenario           Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  selectedIsPhishing Boolean
+  clickedRedFlag     String?
+  isCorrect          Boolean
+  earnedPoints       Int      @default(0)
+  answeredAt         DateTime @default(now())
+
+  @@unique([attemptId, scenarioId])
+}

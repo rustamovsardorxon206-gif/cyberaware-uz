@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#F7F9FC] text-slate-900 dark:bg-[#0B1220] dark:text-slate-100 antialiased transition-colors duration-200;
+  }
+}
+
+.cyber-card {
+  @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-[#1E2D45] dark:bg-[#111C2E];
+}
+
+.cyber-input {
+  @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-[#243550] dark:bg-[#0B1220] dark:text-slate-100;
+}
+
+.cyber-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.cyber-btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 dark:border-[#243550] dark:bg-[#162338] dark:text-slate-200 dark:hover:bg-[#1C2C46];
+}
+
+/* Watermark & anti-copy helpers for exam mode */
+.exam-protected {
+  user-select: none;
+  -webkit-user-select: none;
+}
