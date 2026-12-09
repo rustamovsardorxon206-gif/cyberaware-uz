@@ -40,6 +40,7 @@ interface ScenarioItem {
   linkText?: string | null;
   hiddenUrl?: string | null;
   attachmentName?: string | null;
+  imageData?: string | null;
   translations?: Record<string, { title: string; subject: string; body: string; linkText?: string; explanation?: string; redFlags?: string[] }>;
   answered: {
     selectedIsPhishing: boolean;
@@ -708,6 +709,11 @@ export default function ProctoredSimulatorPage() {
                   : "border-[#1E2D45] bg-[#0B1220]"
               }`}
             >
+              {current.imageData && (
+                <div className="mb-4 overflow-hidden rounded-xl border border-[#3A506B]/60 bg-white/5 p-2">
+                  <img src={current.imageData} alt={current.title} className="max-h-96 w-full object-contain rounded-lg" />
+                </div>
+              )}
               <p className="whitespace-pre-line text-slate-200">{displayBody}</p>
 
               {/* Hover-to-Inspect Link */}

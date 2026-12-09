@@ -1,4 +1,4 @@
-﻿export interface TranslatedScenarioFields {
+export interface TranslatedScenarioFields {
   title: string;
   subject: string;
   body: string;
@@ -54,12 +54,15 @@ async function callGeminiSingle(
           ...(expectJson ? { generationConfig: { responseMimeType: "application/json" } } : {}),
         }),
       });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        console.warn(`[AI Failover] Gemini HTTP ${res.status} on ${url.split("?")[0]}`);
+        continue;
+      }
       const data = await res.json();
       const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
       if (text) return text;
-    } catch {
-      // try next endpoint
+    } catch (err) {
+      console.warn("[AI Failover] Gemini request failed:", err);
     } finally {
       clearTimeout(timer);
     }
@@ -67,10 +70,14 @@ async function callGeminiSingle(
   return null;
 }
 
-async function callBackupOpenAIProvider(prompt: string, expectJson: boolean): Promise<string | null> {
+async function callBackupOpenAIProvider(
+  prompt: string,
+  expectJson: boolean
+): Promise<string | null> {
   const baseUrl = process.env.BACKUP_AI_BASE_URL?.trim().replace(/\/+$/, "");
   const apiKey = process.env.BACKUP_AI_API_KEY?.trim();
   const model = process.env.BACKUP_AI_MODEL?.trim() || "llama-3.3-70b-versatile";
+
   if (!baseUrl || !apiKey) return null;
 
   const controller = new AbortController();
@@ -78,7 +85,10 @@ async function callBackupOpenAIProvider(prompt: string, expectJson: boolean): Pr
   try {
     const res = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
       signal: controller.signal,
       body: JSON.stringify({
         model,
@@ -95,10 +105,14 @@ async function callBackupOpenAIProvider(prompt: string, expectJson: boolean): Pr
         ...(expectJson ? { response_format: { type: "json_object" } } : {}),
       }),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn(`[AI Failover] Backup AI HTTP ${res.status}`);
+      return null;
+    }
     const data = await res.json();
     return data?.choices?.[0]?.message?.content?.trim() || null;
-  } catch {
+  } catch (err) {
+    console.warn("[AI Failover] Backup AI request failed:", err);
     return null;
   } finally {
     clearTimeout(timer);
@@ -115,8 +129,10 @@ async function callAiWithFailover(
     const result = await callGeminiSingle(prompt, key, expectJson);
     if (result) return { text: result, provider: "Gemini" };
   }
+
   const backup = await callBackupOpenAIProvider(prompt, expectJson);
   if (backup) return { text: backup, provider: "Backup AI" };
+
   return { text: null, provider: "Offline" };
 }
 
@@ -135,9 +151,11 @@ ${JSON.stringify(scenario)}`;
 
   const { text: rawText } = await callAiWithFailover(prompt, true, customApiKey);
   if (!rawText) return null;
+
   try {
     return JSON.parse(stripJsonFences(rawText)) as TranslatedScenarioFields;
-  } catch {
+  } catch (err) {
+    console.error("[AI Translate JSON Parse Error]", err);
     return null;
   }
 }
@@ -179,6 +197,6 @@ Savol: ${question}`;
   return {
     provider: "Offline",
     reply:
-      "AI API kaliti ulanmagan yoki javob bermadi. Qisqa maslahat: shubhali xatda avval jo‘natuvchi domenini (@ dan keyingi qism) va havolaga bosmasdan ustiga sichqonchani olib borib haqiqiy manzilni tekshiring.",
+      "AI API kaliti ulanmagan yoki javob bermadi (standart Google AI Studio kaliti 'AIza...' bilan boshlanishi kerak). Qisqa maslahat: shubhali xatda avval jo‘natuvchi domenini (@ dan keyingi qism) va havolaga bosmasdan ustiga sichqonchani olib borib haqiqiy manzilni tekshiring.",
   };
 }

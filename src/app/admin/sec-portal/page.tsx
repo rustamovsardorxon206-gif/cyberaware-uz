@@ -266,7 +266,7 @@ export default function HiddenAdminDashboardPage() {
     { id: "live", label: "Jonli kuzatuv", icon: Radio },
     { id: "invites", label: "Tashkilot & Havolalar", icon: Link2 },
     { id: "campaigns", label: "Kampaniyalar", icon: Target },
-    { id: "scenarios", label: "Vaziyatlar & ZIP", icon: BookOpen },
+    { id: "scenarios", label: "Vaziyatlar & Hujjatlar", icon: BookOpen },
     { id: "employees", label: "Xodimlar", icon: Users },
   ];
 
@@ -820,9 +820,9 @@ export default function HiddenAdminDashboardPage() {
             <div className="space-y-6">
               <div className="cyber-card flex flex-wrap items-center justify-between gap-4 p-6">
                 <div>
-                  <h2 className="text-sm font-bold">ZIP fayldan savollar bazasini yuklash</h2>
+                  <h2 className="text-sm font-bold">Hujjatdan savollar bazasini yuklash</h2>
                   <p className="text-xs text-slate-400">
-                    Ichida JSON savollar bo‘lgan `.zip` arxivni yuklang (maksimum 10MB)
+                    Excel (.xlsx, .xls), CSV, JSON, TXT yoki ZIP faylni yuklang (rasmli testlar ham qo‘llab-quvvatlanadi, max 15MB)
                   </p>
                   {zipMsg && <div className="mt-1.5 text-xs font-semibold text-cyan-400">{zipMsg}</div>}
                 </div>
@@ -831,8 +831,8 @@ export default function HiddenAdminDashboardPage() {
                     <Download className="h-4 w-4" /> Tarjimalar bilan ZIP yuklab olish
                   </a>
                   <label className="cyber-btn-primary cursor-pointer">
-                    <Upload className="h-4 w-4" /> ZIP Yuklash
-                    <input type="file" accept=".zip" onChange={handleZipUpload} className="hidden" />
+                    <Upload className="h-4 w-4" /> Hujjat yuklash
+                    <input type="file" accept=".zip,.xlsx,.xls,.csv,.json,.txt" onChange={handleZipUpload} className="hidden" />
                   </label>
                 </div>
               </div>

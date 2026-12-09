@@ -125,6 +125,7 @@ export async function POST(req: Request) {
         linkText: s.linkText,
         hiddenUrl: s.hiddenUrl,
         attachmentName: s.attachmentName,
+        imageData: s.imageData,
         translations,
         answered: answered
           ? {

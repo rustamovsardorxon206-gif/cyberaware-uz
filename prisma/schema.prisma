@@ -173,6 +173,7 @@ model Scenario {
   linkText         String?
   hiddenUrl        String?
   attachmentName   String?
+  imageData        String?
   isPhishing       Boolean            @default(true)
   redFlagTarget    String?            // "sender" | "link" | "attachment" | "urgency"
   redFlagsJson     String             @default("[]")
