@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -40,10 +40,11 @@ export default function HiddenAdminLoginPage() {
         backgroundSize: "22px 22px",
       }}
     >
+      {/* Top Spotlight + Shield Icon */}
       <div className="relative mb-6 flex flex-col items-center">
         <div className="h-1 w-14 rounded-full bg-cyan-200 shadow-[0_0_24px_6px_rgba(34,211,238,0.65)]" />
         <div
-          className="pointer-events-none -mt-0.5 h-16 w-36"
+          className="pointer-events-none h-16 w-36 -mt-0.5"
           style={{
             background: "linear-gradient(180deg, rgba(34,211,238,0.35) 0%, rgba(34,211,238,0) 100%)",
             clipPath: "polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%)",
@@ -54,7 +55,9 @@ export default function HiddenAdminLoginPage() {
         </div>
       </div>
 
+      {/* Glassmorphism Aurora Card */}
       <div className="relative w-full max-w-[390px] overflow-hidden rounded-[32px] border border-white/15 bg-[#121622]/85 p-8 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-2xl">
+        {/* Corner Aurora Glows */}
         <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-rose-500/30 blur-3xl" />
         <div className="pointer-events-none absolute -right-14 -top-10 h-44 w-44 rounded-full bg-cyan-500/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-16 -right-12 h-48 w-48 rounded-full bg-violet-500/30 blur-3xl" />
@@ -81,6 +84,7 @@ export default function HiddenAdminLoginPage() {
               placeholder="admin@cyberlearn.uz"
               className="glass-pill-input"
             />
+
             <div className="relative flex items-center">
               <input
                 type="password"
@@ -104,6 +108,7 @@ export default function HiddenAdminLoginPage() {
         </div>
       </div>
 
+      {/* Bottom Security Badge */}
       <div className="mt-5 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-2.5 backdrop-blur-md">
         <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
           <ShieldCheck className="h-4 w-4" />

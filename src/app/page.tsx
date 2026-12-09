@@ -4,12 +4,12 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#F7F9FC] dark:bg-[#0B1220]">
+    <div className="min-h-screen bg-[#F7F9FC] dark:bg-[#0B132B]">
       {/* Top Navbar — STRICTLY NO ADMIN LINK OR HINT */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur dark:border-[#1E2D45] dark:bg-[#0B1220]/85">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur dark:border-[#3A506B]/60 dark:bg-[#0B132B]/85">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-500 ring-1 ring-cyan-500/30">
+            <div className="neon-icon-box-active">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
@@ -40,7 +40,7 @@ export default function LandingPage() {
             </div>
             <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
               Tashkilot xodimlari uchun{" "}
-              <span className="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#5BC0DE] via-[#77CCE5] to-[#F4D6B0] bg-clip-text text-transparent">
                 kiberxavfsizlik
               </span>{" "}
               amaliy o‘quv portali
@@ -59,9 +59,9 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-slate-200 pt-6 dark:border-[#1E2D45]">
+            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-slate-200 pt-6 dark:border-[#3A506B]/60">
               <div>
-                <div className="text-2xl font-bold text-cyan-500">Email · TG · SMS</div>
+                <div className="text-2xl font-bold text-[#5BC0DE]">Email · TG · SMS</div>
                 <div className="text-xs text-slate-500 dark:text-slate-400">Ko‘p kanalli simulyator</div>
               </div>
               <div>
@@ -69,7 +69,7 @@ export default function LandingPage() {
                 <div className="text-xs text-slate-500 dark:text-slate-400">Real havolasiz mashq</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-violet-500">AI Murabbiy</div>
+                <div className="text-2xl font-bold text-[#D97706]">AI Murabbiy</div>
                 <div className="text-xs text-slate-500 dark:text-slate-400">Shaxsiy zaif mavzu tahlili</div>
               </div>
             </div>
@@ -77,7 +77,7 @@ export default function LandingPage() {
 
           {/* Right Preview Card */}
           <div className="cyber-card relative overflow-hidden p-6">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-[#1E2D45]">
+            <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-[#3A506B]/60">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
@@ -89,7 +89,7 @@ export default function LandingPage() {
               </span>
             </div>
 
-            <div className="space-y-3 rounded-xl bg-slate-50 p-4 dark:bg-[#0B1220]">
+            <div className="space-y-3 rounded-xl bg-slate-50 p-4 dark:bg-[#0B132B]">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="text-sm font-semibold">Dropbox Office Support</div>
@@ -145,7 +145,7 @@ export default function LandingPage() {
             },
           ].map((item) => (
             <div key={item.title} className="cyber-card p-6">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-500">
+              <div className="neon-icon-box !h-11 !w-11">
                 <item.icon className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-base font-bold">{item.title}</h3>

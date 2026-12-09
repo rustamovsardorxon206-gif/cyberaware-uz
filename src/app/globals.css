@@ -1,28 +1,41 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   body {
-    @apply bg-[#F7F9FC] text-slate-900 dark:bg-[#0B1220] dark:text-slate-100 antialiased transition-colors duration-200;
+    @apply bg-[#F7F9FC] text-slate-900 dark:bg-[#0B132B] dark:text-slate-100 antialiased transition-colors duration-200;
   }
 }
 
 @layer components {
   .cyber-card {
-    @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-[#1E2D45] dark:bg-[#111C2E];
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-[#3A506B]/60 dark:bg-[#1C2541]/90;
   }
+
   .cyber-input {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-[#243550] dark:bg-[#0B1220] dark:text-slate-100;
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#5BC0DE] focus:ring-2 focus:ring-[#5BC0DE]/25 dark:border-[#3A506B] dark:bg-[#0B132B] dark:text-slate-100;
   }
+
   .cyber-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#5BC0DE] px-4 py-2.5 text-sm font-semibold text-[#0B132B] transition hover:bg-[#77CCE5] disabled:cursor-not-allowed disabled:opacity-50;
   }
+
   .cyber-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 dark:border-[#243550] dark:bg-[#162338] dark:text-slate-200 dark:hover:bg-[#1C2C46];
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 dark:border-[#3A506B] dark:bg-[#1C2541] dark:text-slate-200 dark:hover:bg-[#263356];
   }
+
   .glass-pill-input {
-    @apply w-full rounded-full border border-white/15 bg-white/[0.06] px-5 py-3.5 text-sm text-white placeholder-slate-400 outline-none transition focus:border-cyan-400/60 focus:bg-white/[0.09] focus:ring-2 focus:ring-cyan-400/20;
+    @apply w-full rounded-full border border-white/15 bg-white/[0.06] px-5 py-3.5 text-sm text-white placeholder-slate-400 outline-none transition focus:border-[#5BC0DE]/70 focus:bg-white/[0.09] focus:ring-2 focus:ring-[#5BC0DE]/25;
+  }
+
+  /* 2-rasm uslubidagi Neon Glass Ikonka konteyneri */
+  .neon-icon-box {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5BC0DE]/35 bg-gradient-to-br from-[#273866]/90 via-[#1C2541] to-[#131936] text-[#E2E8F0] shadow-[0_0_14px_rgba(91,192,222,0.22),inset_0_1px_1px_rgba(255,255,255,0.14)] transition-all duration-200;
+  }
+
+  .neon-icon-box-active {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5BC0DE]/80 bg-gradient-to-br from-[#3A506B] via-[#1C2541] to-[#2B1F52] text-white shadow-[0_0_18px_rgba(91,192,222,0.45),inset_0_1px_2px_rgba(255,255,255,0.25)] transition-all duration-200;
   }
 }
 
@@ -32,7 +45,7 @@
 .glass-pill-input:-webkit-autofill,
 .glass-pill-input:-webkit-autofill:hover,
 .glass-pill-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #151b2b inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #0b132b inset !important;
   -webkit-text-fill-color: #f8fafc !important;
   caret-color: #f8fafc !important;
   transition: background-color 5000s ease-in-out 0s;

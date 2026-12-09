@@ -254,7 +254,7 @@ export default function HiddenAdminDashboardPage() {
 
   if (!data) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B1220] text-sm text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#0B132B] text-sm text-slate-400">
         Command Center yuklanmoqda...
       </div>
     );
@@ -271,11 +271,11 @@ export default function HiddenAdminDashboardPage() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-[#F7F9FC] dark:bg-[#0B1220]">
+    <div className="flex min-h-screen bg-[#F7F9FC] dark:bg-[#0B132B]">
       {/* Left Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-4 dark:border-[#1E2D45] dark:bg-[#111C2E] lg:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-4 dark:border-[#3A506B]/60 dark:bg-[#1C2541] lg:flex">
         <div className="mb-6 flex items-center gap-2.5 px-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
+          <div className="neon-icon-box-active">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
@@ -289,13 +289,15 @@ export default function HiddenAdminDashboardPage() {
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
-              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+              className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-medium transition ${
                 tab === item.id
-                  ? "bg-cyan-500/15 text-cyan-500"
-                  : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#162338]"
+                  ? "bg-[#3A506B]/45 text-white shadow-[inset_0_0_0_1px_rgba(91,192,222,0.35)]"
+                  : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#3A506B]/25"
               }`}
             >
-              <item.icon className="h-4 w-4" />
+              <span className={tab === item.id ? "neon-icon-box-active" : "neon-icon-box"}>
+                <item.icon className="h-4 w-4" />
+              </span>
               {item.label}
               {item.id === "live" && data.kpis.lockedCount > 0 && (
                 <span className="ml-auto rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
@@ -313,7 +315,7 @@ export default function HiddenAdminDashboardPage() {
 
       {/* Main Content */}
       <div className="flex-1 overflow-x-hidden">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-6 py-3.5 dark:border-[#1E2D45] dark:bg-[#111C2E]">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-6 py-3.5 dark:border-[#3A506B]/60 dark:bg-[#1C2541]">
           <div>
             <h1 className="text-base font-bold">{data.organization.name}</h1>
             <p className="text-xs text-slate-400">P25 Kiberxavfsizlik o‘quv portali boshqaruvi</p>
@@ -327,13 +329,13 @@ export default function HiddenAdminDashboardPage() {
         </header>
 
         {/* Mobile Tab Bar */}
-        <div className="flex gap-1.5 overflow-x-auto border-b border-[#1E2D45] px-4 py-2 lg:hidden">
+        <div className="flex gap-1.5 overflow-x-auto border-b border-[#3A506B]/60 px-4 py-2 lg:hidden">
           {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
               className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                tab === item.id ? "bg-cyan-500 text-slate-950" : "bg-[#111C2E] text-slate-400"
+                tab === item.id ? "bg-cyan-500 text-slate-950" : "bg-[#1C2541] text-slate-400"
               }`}
             >
               {item.label}
@@ -398,7 +400,7 @@ export default function HiddenAdminDashboardPage() {
                 <h2 className="mb-4 text-sm font-bold">Oxirgi yakunlangan mashg‘ulotlar</h2>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-200 text-slate-400 dark:border-[#1E2D45]">
+                    <thead className="border-b border-slate-200 text-slate-400 dark:border-[#3A506B]/60">
                       <tr>
                         <th className="py-2.5">Xodim</th>
                         <th>Bo‘lim</th>
@@ -441,7 +443,7 @@ export default function HiddenAdminDashboardPage() {
                 <h2 className="mb-4 text-sm font-bold">Mavzular kesimida eng zaif nuqtalar (P25 Asosiy tahlil)</h2>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="border-b border-[#1E2D45] text-xs text-slate-400">
+                    <thead className="border-b border-[#3A506B]/60 text-xs text-slate-400">
                       <tr>
                         <th className="py-2.5">Mavzu</th>
                         <th>To‘g‘ri / Jami</th>
@@ -486,7 +488,7 @@ export default function HiddenAdminDashboardPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#1E2D45] text-slate-400">
+                      <tr className="border-b border-[#3A506B]/60 text-slate-400">
                         <th className="py-2.5">Bo‘lim</th>
                         {data.topics.map((t) => (
                           <th key={t.id} className="px-2 text-center">
@@ -543,7 +545,7 @@ export default function HiddenAdminDashboardPage() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#1E2D45] text-slate-400">
+                  <thead className="border-b border-[#3A506B]/60 text-slate-400">
                     <tr>
                       <th className="py-2.5">Xodim / Email</th>
                       <th>IP & Qurilma</th>
@@ -697,7 +699,7 @@ export default function HiddenAdminDashboardPage() {
                     const url =
                       typeof window !== "undefined" ? `${window.location.origin}/invite/${inv.token}` : `/invite/${inv.token}`;
                     return (
-                      <div key={inv.id} className="rounded-xl border border-[#1E2D45] p-4">
+                      <div key={inv.id} className="rounded-xl border border-[#3A506B]/60 p-4">
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="text-sm font-bold">{inv.title}</div>
@@ -717,7 +719,7 @@ export default function HiddenAdminDashboardPage() {
                           </button>
                         </div>
                         <div className="mt-3 flex items-center gap-2">
-                          <code className="flex-1 truncate rounded-lg bg-[#0B1220] px-2.5 py-1.5 text-[11px] text-cyan-400">
+                          <code className="flex-1 truncate rounded-lg bg-[#0B132B] px-2.5 py-1.5 text-[11px] text-cyan-400">
                             {url}
                           </code>
                           <button
@@ -770,7 +772,7 @@ export default function HiddenAdminDashboardPage() {
                   <div className="mb-2 text-xs font-semibold text-slate-400">
                     Vaziyatlarni tanlang ({campScenarioIds.length} ta tanlandi)
                   </div>
-                  <div className="max-h-56 space-y-1.5 overflow-y-auto rounded-xl border border-[#1E2D45] p-3">
+                  <div className="max-h-56 space-y-1.5 overflow-y-auto rounded-xl border border-[#3A506B]/60 p-3">
                     {data.scenarios.map((s) => {
                       const checked = campScenarioIds.includes(s.id);
                       return (
@@ -801,7 +803,7 @@ export default function HiddenAdminDashboardPage() {
                 <h2 className="mb-4 text-sm font-bold">Mavjud kampaniyalar</h2>
                 <div className="space-y-3">
                   {data.campaigns.map((c) => (
-                    <div key={c.id} className="rounded-xl border border-[#1E2D45] p-4">
+                    <div key={c.id} className="rounded-xl border border-[#3A506B]/60 p-4">
                       <div className="text-sm font-bold">{c.title}</div>
                       <div className="mt-1 text-xs text-slate-400">
                         Guruh: {c.group.name} · {c._count.scenarios} vaziyat · {c.durationMinutes} daq
@@ -863,7 +865,7 @@ export default function HiddenAdminDashboardPage() {
               <h2 className="mb-4 text-sm font-bold">Ro‘yxatdan o‘tgan xodimlar ({data.employees.length})</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#1E2D45] text-slate-400">
+                  <thead className="border-b border-[#3A506B]/60 text-slate-400">
                     <tr>
                       <th className="py-2.5">F.I.Sh. / Email</th>
                       <th>Hudud</th>

@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ShieldCheck, Mail, Lock, KeyRound, ArrowLeft, CheckCircle2 } from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ShieldCheck, ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 
 export default function EmployeeLoginPage() {
   const router = useRouter();
@@ -90,106 +89,114 @@ export default function EmployeeLoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
-      <div className="mb-6 flex w-full max-w-md items-center justify-between">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-cyan-500">
-          <ArrowLeft className="h-4 w-4" />
-          Bosh sahifa
-        </Link>
-        <ThemeToggle />
+    <div
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#090C12] px-4 py-10 text-slate-100"
+      style={{
+        backgroundImage: "radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)",
+        backgroundSize: "22px 22px",
+      }}
+    >
+      {/* Top Spotlight + Shield */}
+      <div className="relative mb-6 flex flex-col items-center">
+        <div className="h-1 w-14 rounded-full bg-cyan-200 shadow-[0_0_24px_6px_rgba(34,211,238,0.65)]" />
+        <div
+          className="pointer-events-none -mt-0.5 h-16 w-36"
+          style={{
+            background: "linear-gradient(180deg, rgba(34,211,238,0.35) 0%, rgba(34,211,238,0) 100%)",
+            clipPath: "polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%)",
+          }}
+        />
+        <div className="-mt-11 flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-500/15 text-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.35)]">
+          <ShieldCheck className="h-6 w-6" />
+        </div>
       </div>
 
-      <div className="cyber-card w-full max-w-md p-7">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-500">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">
-              {mode === "login" ? "Xodim kabinetiga kirish" : "Parolni tiklash"}
+      {/* Glassmorphism Card */}
+      <div className="relative w-full max-w-[400px] overflow-hidden rounded-[32px] border border-white/15 bg-[#121622]/85 p-8 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-2xl">
+        <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-cyan-500/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-16 -right-14 h-48 w-48 rounded-full bg-violet-500/30 blur-3xl" />
+
+        <div className="relative z-10">
+          <div className="mb-6 text-center">
+            <h1 className="text-2xl font-bold tracking-tight text-white">
+              {mode === "login" ? "Xush kelibsiz" : "Parolni tiklash"}
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-slate-400">
               {mode === "login"
-                ? "Tashkilotingiz kiberxavfsizlik portaliga kiring"
+                ? "Tashkilot xodim kabinetiga kiring"
                 : "Elektron pochtangizga 6 xonali kod yuboriladi"}
             </p>
           </div>
-        </div>
 
-        {error && (
-          <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-400">
-            {error}
-          </div>
-        )}
-        {success && (
-          <div className="mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-400">
-            <div className="flex items-center gap-1.5 font-semibold">
-              <CheckCircle2 className="h-4 w-4" /> {success}
+          {error && (
+            <div className="mb-4 rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-center text-xs text-rose-300">
+              {error}
             </div>
-            {devCode && (
-              <div className="mt-1.5 font-mono text-sm text-cyan-300">
-                Demo OTP kodi: <strong>{devCode}</strong>
-              </div>
-            )}
-          </div>
-        )}
+          )}
 
-        {mode === "login" ? (
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                Elektron pochta
-              </label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+          {success && (
+            <div className="mb-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-xs text-emerald-300">
+              <div className="flex items-center justify-center gap-1.5 font-semibold">
+                <CheckCircle2 className="h-4 w-4" /> {success}
+              </div>
+              {devCode && (
+                <div className="mt-1.5 text-center font-mono text-sm text-cyan-300">
+                  Demo OTP kodi: <strong>{devCode}</strong>
+                </div>
+              )}
+            </div>
+          )}
+
+          {mode === "login" ? (
+            <form onSubmit={handleLogin} className="space-y-3.5">
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="ism@tashkilot.uz"
+                className="glass-pill-input"
+              />
+
+              <div className="relative flex items-center">
                 <input
-                  type="email"
+                  type="password"
                   required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="ism@tashkilot.uz"
-                  className="cyber-input pl-9"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Parolingiz"
+                  className="glass-pill-input pr-14"
                 />
+                <button
+                  type="submit"
+                  disabled={loading}
+                  aria-label="Kirish"
+                  className="absolute right-1.5 flex h-10 w-10 items-center justify-center rounded-full bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:bg-cyan-400 disabled:opacity-50"
+                >
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+                </button>
               </div>
-            </div>
 
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Parol</label>
+              <div className="flex items-center justify-between pt-1 text-xs">
+                <Link href="/" className="inline-flex items-center gap-1 text-slate-400 hover:text-white">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Bosh sahifa
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
                     setMode("forgot");
                     setError(null);
                   }}
-                  className="text-xs font-medium text-cyan-500 hover:underline"
+                  className="text-slate-400 hover:text-cyan-400"
                 >
                   Parolni unutdingizmi?
                 </button>
               </div>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="cyber-input pl-9"
-                />
-              </div>
-            </div>
-
-            <button type="submit" disabled={loading} className="cyber-btn-primary w-full py-3">
-              {loading ? "Tekshirilmoqda..." : "Kirish"}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleResetPassword} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                Ro‘yxatdan o‘tgan elektron pochtangiz
-              </label>
+            </form>
+          ) : (
+            <form onSubmit={handleResetPassword} className="space-y-3.5">
               <div className="flex gap-2">
                 <input
                   type="email"
@@ -197,70 +204,64 @@ export default function EmployeeLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="ism@tashkilot.uz"
-                  className="cyber-input"
+                  className="glass-pill-input"
                 />
                 <button
                   type="button"
                   disabled={loading || !email}
                   onClick={handleSendResetOtp}
-                  className="cyber-btn-secondary shrink-0 px-3 text-xs"
+                  className="shrink-0 rounded-full border border-white/15 bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/15 disabled:opacity-50"
                 >
                   Kod yuborish
                 </button>
               </div>
-            </div>
 
-            {otpSent && (
-              <>
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                    6 xonali tasdiqlash kodi
-                  </label>
-                  <div className="relative">
-                    <KeyRound className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                    <input
-                      type="text"
-                      maxLength={6}
-                      required
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                      placeholder="123456"
-                      className="cyber-input pl-9 tracking-widest"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                    Yangi parol (kamida 8 belgi)
-                  </label>
+              {otpSent && (
+                <>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    required
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                    placeholder="6 xonali kod (123456)"
+                    className="glass-pill-input text-center tracking-widest"
+                  />
                   <input
                     type="password"
                     minLength={8}
                     required
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Yangi kuchli parol"
-                    className="cyber-input"
+                    placeholder="Yangi parol (kamida 8 belgi)"
+                    className="glass-pill-input"
                   />
-                </div>
-                <button type="submit" disabled={loading} className="cyber-btn-primary w-full py-3">
-                  {loading ? "Saqlanmoqda..." : "Parolni yangilash"}
-                </button>
-              </>
-            )}
+                  <button type="submit" disabled={loading} className="cyber-btn-primary w-full rounded-full py-3">
+                    {loading ? "Saqlanmoqda..." : "Parolni yangilash"}
+                  </button>
+                </>
+              )}
 
-            <button
-              type="button"
-              onClick={() => {
-                setMode("login");
-                setError(null);
-              }}
-              className="w-full text-center text-xs text-slate-500 hover:text-cyan-500"
-            >
-              Kirish oynasiga qaytish
-            </button>
-          </form>
-        )}
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("login");
+                  setError(null);
+                }}
+                className="w-full pt-1 text-center text-xs text-slate-400 hover:text-white"
+              >
+                ← Kirish oynasiga qaytish
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-5 text-xs text-slate-500">
+        Taklif havolangiz bormi?{" "}
+        <Link href="/invite/yangi-xodimlar-2026" className="font-semibold text-cyan-400 hover:underline">
+          Ro‘yxatdan o‘tish
+        </Link>
       </div>
     </div>
   );
