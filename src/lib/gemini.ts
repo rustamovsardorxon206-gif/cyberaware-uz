@@ -1,4 +1,4 @@
-export interface TranslatedScenarioFields {
+﻿export interface TranslatedScenarioFields {
   title: string;
   subject: string;
   body: string;
@@ -31,46 +31,46 @@ async function callGeminiSingle(
   apiKey: string,
   expectJson: boolean
 ): Promise<string | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
-  try {
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        model
-      )}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
+  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const endpoints = [
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    ...(apiKey.startsWith("AQ.")
+      ? [
+          `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        ]
+      : []),
+  ];
+
+  for (const url of endpoints) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         signal: controller.signal,
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
           ...(expectJson ? { generationConfig: { responseMimeType: "application/json" } } : {}),
         }),
-      }
-    );
-    if (!res.ok) {
-      console.warn(`[AI Failover] Gemini HTTP ${res.status} — trying next key/provider`);
-      return null;
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (text) return text;
+    } catch {
+      // try next endpoint
+    } finally {
+      clearTimeout(timer);
     }
-    const data = await res.json();
-    return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
-  } catch (err) {
-    console.warn("[AI Failover] Gemini request failed:", err);
-    return null;
-  } finally {
-    clearTimeout(timer);
   }
+  return null;
 }
 
-async function callBackupOpenAIProvider(
-  prompt: string,
-  expectJson: boolean
-): Promise<string | null> {
+async function callBackupOpenAIProvider(prompt: string, expectJson: boolean): Promise<string | null> {
   const baseUrl = process.env.BACKUP_AI_BASE_URL?.trim().replace(/\/+$/, "");
   const apiKey = process.env.BACKUP_AI_API_KEY?.trim();
   const model = process.env.BACKUP_AI_MODEL?.trim() || "llama-3.3-70b-versatile";
-
   if (!baseUrl || !apiKey) return null;
 
   const controller = new AbortController();
@@ -78,10 +78,7 @@ async function callBackupOpenAIProvider(
   try {
     const res = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       signal: controller.signal,
       body: JSON.stringify({
         model,
@@ -98,14 +95,10 @@ async function callBackupOpenAIProvider(
         ...(expectJson ? { response_format: { type: "json_object" } } : {}),
       }),
     });
-    if (!res.ok) {
-      console.warn(`[AI Failover] Backup AI HTTP ${res.status}`);
-      return null;
-    }
+    if (!res.ok) return null;
     const data = await res.json();
     return data?.choices?.[0]?.message?.content?.trim() || null;
-  } catch (err) {
-    console.warn("[AI Failover] Backup AI request failed:", err);
+  } catch {
     return null;
   } finally {
     clearTimeout(timer);
@@ -122,10 +115,8 @@ async function callAiWithFailover(
     const result = await callGeminiSingle(prompt, key, expectJson);
     if (result) return { text: result, provider: "Gemini" };
   }
-
   const backup = await callBackupOpenAIProvider(prompt, expectJson);
   if (backup) return { text: backup, provider: "Backup AI" };
-
   return { text: null, provider: "Offline" };
 }
 
@@ -144,11 +135,9 @@ ${JSON.stringify(scenario)}`;
 
   const { text: rawText } = await callAiWithFailover(prompt, true, customApiKey);
   if (!rawText) return null;
-
   try {
     return JSON.parse(stripJsonFences(rawText)) as TranslatedScenarioFields;
-  } catch (err) {
-    console.error("[AI Translate JSON Parse Error]", err);
+  } catch {
     return null;
   }
 }
@@ -190,6 +179,6 @@ Savol: ${question}`;
   return {
     provider: "Offline",
     reply:
-      "AI API kaliti ulanmagan yoki javob bermadi (standart Google AI Studio kaliti 'AIza...' bilan boshlanishi kerak). Qisqa maslahat: shubhali xatda avval jo‘natuvchi domenini (@ dan keyingi qism) va havolaga bosmasdan ustiga sichqonchani olib borib haqiqiy manzilni tekshiring.",
+      "AI API kaliti ulanmagan yoki javob bermadi. Qisqa maslahat: shubhali xatda avval jo‘natuvchi domenini (@ dan keyingi qism) va havolaga bosmasdan ustiga sichqonchani olib borib haqiqiy manzilni tekshiring.",
   };
 }
