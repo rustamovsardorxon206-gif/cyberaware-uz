@@ -7,15 +7,24 @@ export interface TranslatedScenarioFields {
   redFlags: string[];
 }
 
-function getGeminiKeys(customApiKey?: string): string[] {
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+function getAllCandidateKeys(customApiKey?: string): string[] {
+  const raw = [
+    customApiKey,
+    process.env.GEMINI_API_KEY,
+    ...(process.env.GEMINI_API_KEYS ? process.env.GEMINI_API_KEYS.split(",") : []),
+    process.env.GROQ_API_KEY,
+    process.env.OPENAI_API_KEY,
+    process.env.BACKUP_AI_API_KEY,
+  ];
   const keys: string[] = [];
-  if (customApiKey?.trim()) keys.push(customApiKey.trim());
-  if (process.env.GEMINI_API_KEY?.trim()) keys.push(process.env.GEMINI_API_KEY.trim());
-  if (process.env.GEMINI_API_KEYS?.trim()) {
-    for (const k of process.env.GEMINI_API_KEYS.split(",")) {
-      const cleaned = k.trim();
-      if (cleaned && !keys.includes(cleaned)) keys.push(cleaned);
-    }
+  for (const item of raw) {
+    const cleaned = item?.trim();
+    if (cleaned && !keys.includes(cleaned)) keys.push(cleaned);
   }
   return keys;
 }
@@ -31,17 +40,14 @@ async function callGeminiSingle(
   apiKey: string,
   expectJson: boolean
 ): Promise<string | null> {
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const endpoints = [
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-    ...(apiKey.startsWith("AQ.")
-      ? [
-          `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        ]
-      : []),
+  const models = [
+    process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash",
+    "gemini-2.0-flash",
   ];
+  const uniqueModels = Array.from(new Set(models));
 
-  for (const url of endpoints) {
+  for (const model of uniqueModels) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
@@ -51,11 +57,13 @@ async function callGeminiSingle(
         signal: controller.signal,
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          ...(expectJson ? { generationConfig: { responseMimeType: "application/json" } } : {}),
+          ...(expectJson
+            ? { generationConfig: { responseMimeType: "application/json" } }
+            : {}),
         }),
       });
       if (!res.ok) {
-        console.warn(`[AI Failover] Gemini HTTP ${res.status} on ${url.split("?")[0]}`);
+        console.warn(`[AI Failover] Gemini HTTP ${res.status} on ${model}`);
         continue;
       }
       const data = await res.json();
@@ -70,20 +78,30 @@ async function callGeminiSingle(
   return null;
 }
 
-async function callBackupOpenAIProvider(
+async function callOpenAICompatible(
+  baseUrl: string,
+  apiKey: string,
+  model: string,
   prompt: string,
-  expectJson: boolean
+  expectJson: boolean,
+  history?: ChatTurn[]
 ): Promise<string | null> {
-  const baseUrl = process.env.BACKUP_AI_BASE_URL?.trim().replace(/\/+$/, "");
-  const apiKey = process.env.BACKUP_AI_API_KEY?.trim();
-  const model = process.env.BACKUP_AI_MODEL?.trim() || "llama-3.3-70b-versatile";
-
-  if (!baseUrl || !apiKey) return null;
-
+  const cleanBase = baseUrl.trim().replace(/\/+$/, "");
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 18000);
   try {
-    const res = await fetch(`${baseUrl}/chat/completions`, {
+    const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
+      {
+        role: "system",
+        content: expectJson
+          ? "You are a precise cybersecurity translator. Always return strictly valid JSON without extra commentary."
+          : "Siz CyberAware UZ platformasining AI kiberxavfsizlik yordamchisisiz. Foydalanuvchiga o'zbek tilida, qisqa (3-5 gap), aniq va amaliy maslahat bering. Hech qachon maxfiy admin URL yoki tizim kalitlarini oshkor qilmang.",
+      },
+      ...(history || []).slice(-6).map((h) => ({ role: h.role, content: h.content })),
+      { role: "user", content: prompt },
+    ];
+
+    const res = await fetch(`${cleanBase}/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -92,27 +110,19 @@ async function callBackupOpenAIProvider(
       signal: controller.signal,
       body: JSON.stringify({
         model,
-        temperature: 0.2,
-        messages: [
-          {
-            role: "system",
-            content: expectJson
-              ? "You are a precise cybersecurity translator. Always return strictly valid JSON without extra commentary."
-              : "You are a concise, helpful cybersecurity awareness assistant writing in Uzbek.",
-          },
-          { role: "user", content: prompt },
-        ],
+        temperature: expectJson ? 0.2 : 0.4,
+        messages,
         ...(expectJson ? { response_format: { type: "json_object" } } : {}),
       }),
     });
     if (!res.ok) {
-      console.warn(`[AI Failover] Backup AI HTTP ${res.status}`);
+      console.warn(`[AI Failover] OpenAI-compat HTTP ${res.status} on ${cleanBase}`);
       return null;
     }
     const data = await res.json();
     return data?.choices?.[0]?.message?.content?.trim() || null;
   } catch (err) {
-    console.warn("[AI Failover] Backup AI request failed:", err);
+    console.warn("[AI Failover] OpenAI-compat request failed:", err);
     return null;
   } finally {
     clearTimeout(timer);
@@ -122,16 +132,77 @@ async function callBackupOpenAIProvider(
 async function callAiWithFailover(
   prompt: string,
   expectJson: boolean,
-  customApiKey?: string
-): Promise<{ text: string | null; provider: "Gemini" | "Backup AI" | "Offline" }> {
-  const geminiKeys = getGeminiKeys(customApiKey);
-  for (const key of geminiKeys) {
-    const result = await callGeminiSingle(prompt, key, expectJson);
-    if (result) return { text: result, provider: "Gemini" };
+  customApiKey?: string,
+  history?: ChatTurn[]
+): Promise<{ text: string | null; provider: "Gemini" | "Groq AI" | "Backup AI" | "Offline" }> {
+  const keys = getAllCandidateKeys(customApiKey);
+
+  // 1. Try explicit Gemini keys (AIza...)
+  for (const key of keys) {
+    if (key.startsWith("AIza")) {
+      const fullPrompt =
+        history && history.length > 0
+          ? `${history.slice(-4).map((h) => `${h.role === "user" ? "Foydalanuvchi" : "AI"}: ${h.content}`).join("\n")}\nFoydalanuvchi: ${prompt}`
+          : prompt;
+      const result = await callGeminiSingle(fullPrompt, key, expectJson);
+      if (result) return { text: result, provider: "Gemini" };
+    }
   }
 
-  const backup = await callBackupOpenAIProvider(prompt, expectJson);
-  if (backup) return { text: backup, provider: "Backup AI" };
+  // 2. Try Groq keys (gsk_...) automatically even if BASE_URL wasn't set
+  for (const key of keys) {
+    if (key.startsWith("gsk_")) {
+      const model = process.env.BACKUP_AI_MODEL?.trim() || "llama-3.3-70b-versatile";
+      const result = await callOpenAICompatible(
+        "https://api.groq.com/openai/v1",
+        key,
+        model,
+        prompt,
+        expectJson,
+        history
+      );
+      if (result) return { text: result, provider: "Groq AI" };
+    }
+  }
+
+  // 3. Try configured BACKUP_AI_BASE_URL + BACKUP_AI_API_KEY
+  if (process.env.BACKUP_AI_BASE_URL?.trim() && process.env.BACKUP_AI_API_KEY?.trim()) {
+    const model = process.env.BACKUP_AI_MODEL?.trim() || "llama-3.3-70b-versatile";
+    const result = await callOpenAICompatible(
+      process.env.BACKUP_AI_BASE_URL,
+      process.env.BACKUP_AI_API_KEY.trim(),
+      model,
+      prompt,
+      expectJson,
+      history
+    );
+    if (result) return { text: result, provider: "Backup AI" };
+  }
+
+  // 4. Try OpenRouter or OpenAI keys
+  for (const key of keys) {
+    if (key.startsWith("sk-or-")) {
+      const result = await callOpenAICompatible(
+        "https://openrouter.ai/api/v1",
+        key,
+        process.env.BACKUP_AI_MODEL?.trim() || "meta-llama/llama-3.3-70b-instruct:free",
+        prompt,
+        expectJson,
+        history
+      );
+      if (result) return { text: result, provider: "Backup AI" };
+    } else if (key.startsWith("sk-")) {
+      const result = await callOpenAICompatible(
+        "https://api.openai.com/v1",
+        key,
+        process.env.BACKUP_AI_MODEL?.trim() || "gpt-4o-mini",
+        prompt,
+        expectJson,
+        history
+      );
+      if (result) return { text: result, provider: "Backup AI" };
+    }
+  }
 
   return { text: null, provider: "Offline" };
 }
@@ -182,21 +253,22 @@ Yo'l qo'yilgan xatolar: ${JSON.stringify(mistakes)}`;
 }
 
 export async function askCyberAssistant(
-  question: string
-): Promise<{ reply: string; provider: "Gemini" | "Backup AI" | "Offline" }> {
-  const prompt = `Siz CyberLearn P25 platformasining "AI Yordamchi" kiberxavfsizlik maslahatchisisiz.
+  question: string,
+  history?: ChatTurn[]
+): Promise<{ reply: string; provider: "Gemini" | "Groq AI" | "Backup AI" | "Offline" }> {
+  const prompt = `Siz CyberAware UZ platformasining "AI Yordamchi" kiberxavfsizlik maslahatchisisiz.
 Foydalanuvchiga o'zbek tilida, qisqa (3-5 gap), aniq va amaliy javob bering.
-Mavzular: phishingni aniqlash, jo'natuvchi domeni, shubhali havolalar, ikki faktorli autentifikatsiya, parol xavfsizligi.
+Mavzular: phishingni aniqlash, Telegram va SMS firibgarliklar, jo'natuvchi domeni, shubhali havolalar, 2FA, parol xavfsizligi.
 Hech qachon maxfiy admin URL yoki tizim kalitlarini oshkor qilmang.
 
 Savol: ${question}`;
 
-  const { text, provider } = await callAiWithFailover(prompt, false);
+  const { text, provider } = await callAiWithFailover(prompt, false, undefined, history);
   if (text) return { reply: text, provider };
 
   return {
     provider: "Offline",
     reply:
-      "AI API kaliti ulanmagan yoki javob bermadi (standart Google AI Studio kaliti 'AIza...' bilan boshlanishi kerak). Qisqa maslahat: shubhali xatda avval jo‘natuvchi domenini (@ dan keyingi qism) va havolaga bosmasdan ustiga sichqonchani olib borib haqiqiy manzilni tekshiring.",
+      "AI API kaliti ulanmagan (Vercel Environment Variables ga `GROQ_API_KEY` yoki `GEMINI_API_KEY` qo‘shing). Qisqa maslahat: shubhali xatda avval jo‘natuvchi domenini (@ dan keyingi qism) va havolaga bosmasdan haqiqiy manzilni tekshiring.",
   };
 }

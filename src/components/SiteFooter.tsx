@@ -53,6 +53,9 @@ export function SiteFooter() {
             <Link className="hover:text-cyan-300" href="/organizations">
               Tashkilotlar
             </Link>
+            <Link className="hover:text-cyan-300" href="/about">
+              Men haqimda
+            </Link>
             <Link className="hover:text-cyan-300" href="/help">
               Yordam markazi
             </Link>
@@ -65,20 +68,24 @@ export function SiteFooter() {
         <div>
           <h3 className="text-xs font-bold uppercase tracking-[.18em] text-white">Aloqa</h3>
           <a
-            href="mailto:hello@cyberaware.uz"
+            href="mailto:rustamovsardorxon206@gmail.com"
             className="mt-4 inline-flex items-center gap-2 text-sm hover:text-cyan-300"
           >
-            <Mail className="h-4 w-4" /> hello@cyberaware.uz
+            <Mail className="h-4 w-4 shrink-0" /> rustamovsardorxon206@gmail.com
           </a>
           <p className="mt-3 text-xs leading-5 text-slate-600">
-            Taklif va savollar uchun <Link href="/contact" className="text-cyan-400 hover:underline">aloqa sahifasiga</Link> o‘ting.
+            Taklif va savollar uchun{" "}
+            <Link href="/contact" className="text-cyan-400 hover:underline">
+              aloqa sahifasiga
+            </Link>{" "}
+            o‘ting.
           </p>
         </div>
       </div>
 
       <div className="border-t border-white/5">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-slate-600 sm:px-6 lg:px-8">
-          <span>© {new Date().getFullYear()} CyberAware UZ. Barcha huquqlar himoyalangan.</span>
+          <span>© {new Date().getFullYear()} CyberAware UZ · Sardorxon Rustamov</span>
           <span className="inline-flex items-center gap-1">
             EDUCATE <span className="text-cyan-400">·</span> DETECT{" "}
             <span className="text-cyan-400">·</span> PROTECT
