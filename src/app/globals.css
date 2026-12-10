@@ -91,3 +91,21 @@
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* CyberAware public-site motion and background details */
+.cyber-grid {
+  background-image: linear-gradient(rgba(103, 232, 249, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(103, 232, 249, .055) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: linear-gradient(to bottom, black, transparent 88%);
+}
+
+@keyframes cyber-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cyber-float { animation: cyber-float 6s ease-in-out infinite; }
+}
+
+summary::-webkit-details-marker { display: none; }

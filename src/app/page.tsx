@@ -1,159 +1,50 @@
 import Link from "next/link";
-import { ShieldCheck, MailWarning, BarChart3, Lock, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ArrowRight, ArrowUpRight, Activity, BookOpen, BrainCircuit, Bug, CheckCircle2, ChevronRight, Fingerprint, Globe2, LockKeyhole, MailWarning, Network, Play, Radar, ShieldCheck, Smartphone, Target, Users, Zap } from "lucide-react";
+import { MarketingShell } from "@/components/MarketingShell";
+import { SimulatorDemo } from "@/components/SimulatorDemo";
+
+const features = [
+  { icon: MailWarning, title: "Phishing laboratoriyasi", text: "Email, SMS va messenjer xabarlaridagi shubhali belgilarni xavfsiz muhitda aniqlang.", href: "/simulator", tag: "INTERACTIVE" },
+  { icon: BrainCircuit, title: "Bilim akademiyasi", text: "Kichik darslar, amaliy topshiriqlar va bilimni mustahkamlovchi testlar.", href: "/academy", tag: "LEARN" },
+  { icon: Radar, title: "Tahdidlar xaritasi", text: "Kundalik hayotda uchraydigan hujum turlari va ulardan himoyalanish usullari.", href: "/threats", tag: "EXPLORE" },
+  { icon: Activity, title: "Rivojlanish monitoringi", text: "Tashkilot tomonidan tayinlangan mashg‘ulotlar va shaxsiy natijalarni kuzating.", href: "/login", tag: "TRACK" },
+];
+const tracks = [
+  { icon: MailWarning, name: "Email phishing", level: "Boshlang‘ich", time: "10–15 daqiqa", desc: "Soxta jo‘natuvchi, havola va fayllarni farqlash." },
+  { icon: Smartphone, name: "SMS va messenjer firibgarligi", level: "Boshlang‘ich", time: "8–12 daqiqa", desc: "Smishing, Telegram va soxta akkauntlarni aniqlash." },
+  { icon: Fingerprint, name: "Parol va hisob xavfsizligi", level: "O‘rta", time: "12–18 daqiqa", desc: "Kuchli parol, MFA va hisobni himoyalash." },
+  { icon: Users, name: "Social engineering", level: "O‘rta", time: "15–20 daqiqa", desc: "Ishonch, shoshiltirish va manipulyatsiya usullari." },
+];
 
 export default function LandingPage() {
-  return (
-    <div className="min-h-screen bg-[#F7F9FC] dark:bg-[#0B132B]">
-      {/* Top Navbar — STRICTLY NO ADMIN LINK OR HINT */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur dark:border-[#3A506B]/60 dark:bg-[#0B132B]/85">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="neon-icon-box-active">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-lg font-bold tracking-tight">CyberLearn</span>
-              <span className="ml-2 hidden rounded-md bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-500 sm:inline">
-                Security Portal
-              </span>
-            </div>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <Link href="/login" className="cyber-btn-primary">
-              Kabinetga kirish
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+  return <MarketingShell>
+    <section className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_at_75%_35%,rgba(8,145,178,.2),transparent_38%),radial-gradient(ellipse_at_15%_15%,rgba(37,99,235,.16),transparent_35%),#050B18]">
+      <div className="cyber-grid pointer-events-none absolute inset-0 opacity-30"/><div className="pointer-events-none absolute -right-28 top-12 h-[520px] w-[520px] rounded-full border border-cyan-300/10"/><div className="pointer-events-none absolute -right-10 top-28 h-[380px] w-[380px] rounded-full border border-cyan-300/10"/>
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-20 pt-16 sm:px-6 sm:pb-28 sm:pt-24 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
+        <div><div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[.07] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.17em] text-cyan-200"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300"/> Raqamli xavfsizlik bilimdan boshlanadi</div>
+          <h1 className="mt-7 max-w-3xl text-5xl font-black leading-[1.04] tracking-[-.045em] text-white sm:text-6xl lg:text-[68px]">Kiberxavflarni <span className="bg-gradient-to-r from-cyan-200 via-sky-400 to-blue-500 bg-clip-text text-transparent">oldindan</span> taniying.</h1>
+          <p className="mt-6 max-w-xl text-base leading-7 text-slate-400 sm:text-lg">Xodimlar va jamoalar uchun amaliy kiberxavfsizlik platformasi. Real hayotga yaqin vaziyatlarda mashq qiling, xavf belgilarini taning va xavfsiz raqamli odatlarni shakllantiring.</p>
+          <div className="mt-8 flex flex-wrap gap-3"><Link href="/simulator" className="group inline-flex items-center gap-2 rounded-xl bg-cyan-300 px-5 py-3.5 text-sm font-extrabold text-[#04101E] shadow-[0_0_32px_rgba(34,211,238,.2)] transition hover:-translate-y-0.5 hover:bg-cyan-200">Demo mashqni sinash <Play className="h-4 w-4 fill-current"/></Link><Link href="/academy" className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.04] px-5 py-3.5 text-sm font-bold text-white transition hover:border-cyan-200/40 hover:bg-white/[.07]">Akademiyani ko‘rish <ArrowRight className="h-4 w-4"/></Link></div>
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 pt-6 text-xs text-slate-500"><span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-300"/> Xavfsiz simulyatsiya</span><span className="inline-flex items-center gap-2"><Globe2 className="h-4 w-4 text-cyan-300"/> O‘zbek tilida</span><span className="inline-flex items-center gap-2"><Zap className="h-4 w-4 text-amber-300"/> Amaliy yondashuv</span></div>
         </div>
-      </header>
+        <div className="relative mx-auto w-full max-w-xl"><div className="absolute inset-8 rounded-full bg-cyan-400/10 blur-3xl"/><div className="relative rounded-[28px] border border-cyan-200/20 bg-[#08172A]/90 p-4 shadow-[0_30px_100px_rgba(0,0,0,.55),0_0_50px_rgba(8,145,178,.12)] backdrop-blur-xl sm:p-5">
+          <div className="flex items-center justify-between border-b border-white/10 pb-4"><div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-rose-400"/><span className="h-2 w-2 rounded-full bg-amber-300"/><span className="h-2 w-2 rounded-full bg-emerald-300"/><span className="ml-2 text-[11px] font-semibold tracking-wide text-slate-400">THREAT DETECTION / PREVIEW</span></div><span className="rounded-md border border-emerald-300/20 bg-emerald-300/10 px-2 py-1 text-[9px] font-bold text-emerald-200">SAFE MODE</span></div>
+          <div className="relative flex min-h-[250px] items-center justify-center overflow-hidden"><div className="absolute h-56 w-56 rounded-full border border-cyan-300/15"/><div className="absolute h-44 w-44 rounded-full border border-dashed border-cyan-300/20"/><div className="absolute h-32 w-32 rounded-full border border-cyan-300/20 bg-cyan-300/[.04] shadow-[0_0_55px_rgba(34,211,238,.14)]"/><div className="relative flex h-24 w-24 items-center justify-center rounded-[28px] border border-cyan-200/40 bg-gradient-to-br from-cyan-300/20 to-blue-500/10 text-cyan-200 shadow-[0_0_50px_rgba(34,211,238,.25)]"><ShieldCheck className="h-12 w-12"/></div><span className="absolute left-[12%] top-[25%] rounded-xl border border-rose-300/20 bg-rose-300/10 p-2.5 text-rose-200"><MailWarning className="h-5 w-5"/></span><span className="absolute right-[12%] top-[28%] rounded-xl border border-amber-300/20 bg-amber-300/10 p-2.5 text-amber-200"><Bug className="h-5 w-5"/></span><span className="absolute bottom-[15%] left-[23%] rounded-xl border border-blue-300/20 bg-blue-300/10 p-2.5 text-blue-200"><Network className="h-5 w-5"/></span><span className="absolute bottom-[13%] right-[20%] rounded-xl border border-emerald-300/20 bg-emerald-300/10 p-2.5 text-emerald-200"><LockKeyhole className="h-5 w-5"/></span></div>
+          <div className="grid grid-cols-3 gap-2"><div className="rounded-xl border border-white/10 bg-white/[.03] p-3"><p className="text-[9px] uppercase tracking-wider text-slate-500">MODE</p><p className="mt-1 text-xs font-bold text-cyan-200">Learning</p></div><div className="rounded-xl border border-white/10 bg-white/[.03] p-3"><p className="text-[9px] uppercase tracking-wider text-slate-500">CHANNELS</p><p className="mt-1 text-xs font-bold text-white">Email · SMS</p></div><div className="rounded-xl border border-white/10 bg-white/[.03] p-3"><p className="text-[9px] uppercase tracking-wider text-slate-500">STATUS</p><p className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-emerald-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300"/> Ready</p></div></div>
+        </div><div className="absolute -bottom-5 -left-5 hidden rounded-2xl border border-cyan-200/20 bg-[#0B1B30] px-4 py-3 shadow-xl sm:block"><div className="flex items-center gap-2 text-xs font-bold text-white"><CheckCircle2 className="h-4 w-4 text-emerald-300"/> Learn by doing</div><p className="mt-1 text-[10px] text-slate-500">Nazariya + amaliyot</p></div></div>
+      </div>
+    </section>
 
-      {/* Hero Section */}
-      <main className="mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-1 text-xs font-semibold text-cyan-600 dark:text-cyan-400">
-              <Sparkles className="h-3.5 w-3.5" />
-              Raqamli xavfsizlik bilimdan boshlanadi
-            </div>
-            <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-              Tashkilot xodimlari uchun{" "}
-              <span className="bg-gradient-to-r from-[#5BC0DE] via-[#77CCE5] to-[#F4D6B0] bg-clip-text text-transparent">
-                kiberxavfsizlik
-              </span>{" "}
-              amaliy o‘quv portali
-            </h1>
-            <p className="mt-5 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-              Shubhali Email, Telegram va SMS xabarlarni real simulyator muhitida baholang, har bir qaroringiz bo‘yicha ekspert tahlilini oling va rasmiy QR-verifikatsiyali sertifikatga ega bo‘ling.
-            </p>
+    <section className="border-y border-white/5 bg-[#071225]"><div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 py-7 sm:px-6 md:grid-cols-4 lg:px-8">{[{n:"01",t:"O‘rganing",d:"Qisqa va tushunarli darslar"},{n:"02",t:"Mashq qiling",d:"Xavfsiz simulyatsiya"},{n:"03",t:"Tahlil qiling",d:"Xavf belgilarini toping"},{n:"04",t:"Himoyalaning",d:"To‘g‘ri odatlarni shakllantiring"}].map(x=><div key={x.n} className="flex gap-3"><span className="font-mono text-sm text-cyan-300">{x.n}</span><div><p className="text-sm font-bold text-white">{x.t}</p><p className="mt-1 text-xs text-slate-500">{x.d}</p></div></div>)}</div></section>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/login" className="cyber-btn-primary px-6 py-3 text-base">
-                Mashg‘ulotni boshlash
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/invite/yangi-xodimlar-2026" className="cyber-btn-secondary px-5 py-3 text-base">
-                Taklif havolasi bilan qo‘shilish
-              </Link>
-            </div>
+    <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8"><div className="flex flex-wrap items-end justify-between gap-5"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-300">Platforma imkoniyatlari</p><h2 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">Bitta platforma. Ko‘p imkoniyat.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">Kiberxavfsizlikni faqat o‘qib emas, vaziyatlarni tahlil qilish orqali o‘rganing.</p></div><Link href="/about" className="inline-flex items-center gap-2 text-sm font-bold text-cyan-200 hover:text-white">Platforma haqida <ArrowUpRight className="h-4 w-4"/></Link></div>
+      <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{features.map((f,i)=><Link key={f.title} href={f.href} className="group rounded-2xl border border-white/10 bg-white/[.025] p-5 transition duration-300 hover:-translate-y-1 hover:border-cyan-200/30 hover:bg-cyan-300/[.04]"><div className="flex items-center justify-between"><span className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-200/20 bg-cyan-300/10 text-cyan-200"><f.icon className="h-5 w-5"/></span><span className="text-[9px] font-bold tracking-[.15em] text-slate-600">{f.tag}</span></div><h3 className="mt-5 text-base font-bold text-white">{f.title}</h3><p className="mt-2 min-h-[60px] text-xs leading-5 text-slate-500">{f.text}</p><span className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-cyan-200">Bo‘limni ochish <ChevronRight className="h-4 w-4 transition group-hover:translate-x-1"/></span></Link>)}</div>
+    </section>
 
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-slate-200 pt-6 dark:border-[#3A506B]/60">
-              <div>
-                <div className="text-2xl font-bold text-[#5BC0DE]">Email · TG · SMS</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Ko‘p kanalli simulyator</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-emerald-500">100% Xavfsiz</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Real havolasiz mashq</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-[#D97706]">AI Murabbiy</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">Shaxsiy zaif mavzu tahlili</div>
-              </div>
-            </div>
-          </div>
+    <section className="border-y border-white/5 bg-[#071225] py-20"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="mb-9 max-w-2xl"><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-300">O‘quv yo‘nalishlari</p><h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">Qaysi xavfdan boshlaymiz?</h2><p className="mt-3 text-sm leading-6 text-slate-400">Kundalik ish va shaxsiy hayotda uchraydigan asosiy tahdidlarni bosqichma-bosqich o‘rganing.</p></div><div className="grid gap-3 md:grid-cols-2">{tracks.map((t,i)=><Link key={t.name} href="/academy" className="group flex gap-4 rounded-2xl border border-white/10 bg-[#09172A] p-5 transition hover:border-cyan-200/30"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/[.04] text-cyan-200"><t.icon className="h-5 w-5"/></span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-bold text-white">{t.name}</h3><span className="rounded-full bg-cyan-300/10 px-2 py-0.5 text-[9px] font-bold text-cyan-200">{t.level}</span></div><p className="mt-1 text-xs text-slate-500">{t.desc}</p><p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-600">Taxminiy vaqt: {t.time}</p></div><ArrowUpRight className="h-4 w-4 shrink-0 text-slate-600 transition group-hover:text-cyan-200"/></Link>)}</div><div className="mt-6"><Link href="/academy" className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-xs font-bold text-slate-300 hover:border-cyan-200/30 hover:text-white">Barcha yo‘nalishlar <ArrowRight className="h-4 w-4"/></Link></div></div></section>
 
-          {/* Right Preview Card */}
-          <div className="cyber-card relative overflow-hidden p-6">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-[#3A506B]/60">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                <span className="ml-2 text-xs font-medium text-slate-400">Inbox Simulator · Jonli mashq</span>
-              </div>
-              <span className="rounded-md bg-rose-500/15 px-2 py-0.5 text-[11px] font-semibold text-rose-400">
-                Yuqori xavf
-              </span>
-            </div>
+    <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8"><div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-300">Sinab ko‘ring</p><h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">Xavfni o‘zingiz aniqlang.</h2><p className="mt-3 text-sm text-slate-400">Quyidagi demo haqiqiy xabar emas — bu xavfsiz o‘quv namunasi.</p></div><Link href="/simulator" className="inline-flex items-center gap-2 text-sm font-bold text-cyan-200 hover:text-white">To‘liq simulyator <ArrowUpRight className="h-4 w-4"/></Link></div><SimulatorDemo/></section>
 
-            <div className="space-y-3 rounded-xl bg-slate-50 p-4 dark:bg-[#0B132B]">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-sm font-semibold">Dropbox Office Support</div>
-                  <div className="text-xs text-rose-400">support.services@supportservices365.com</div>
-                </div>
-                <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-400">
-                  Jo‘natuvchi manzili
-                </span>
-              </div>
-              <div className="text-sm font-medium">Action required: Parolingiz bugun tugaydi</div>
-              <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                Hurmatli xodim, Office 365 hisobingiz paroli bugun muddati tugaydi. Eski parolingizni saqlab qolish uchun darhol tasdiqlang...
-              </p>
-              <div className="flex gap-2 pt-2">
-                <span className="flex-1 rounded-lg bg-emerald-500/15 py-2 text-center text-xs font-semibold text-emerald-400">
-                  Xavfsiz (Safe)
-                </span>
-                <span className="flex-1 rounded-lg bg-rose-500/20 py-2 text-center text-xs font-semibold text-rose-400 ring-1 ring-rose-500/40">
-                  Shubhali (Phishing)
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-500">
-                <CheckCircle2 className="h-4 w-4" />
-                Darhol ekspert tahlili (Red-Flag Recap)
-              </div>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                Xat Office 365 haqida, lekin Dropbox nomidan va rasmiy bo‘lmagan domen orqali yuborilgan.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* 3 Feature Pillars */}
-        <div className="mt-20 grid gap-6 md:grid-cols-3">
-          {[
-            {
-              icon: MailWarning,
-              title: "Amaliy vaziyatlar simulyatori",
-              desc: "Hover-to-Inspect orqali yashirin havolalarni tekshiring va xat ichidagi shubhali belgilarni toping.",
-            },
-            {
-              icon: BarChart3,
-              title: "Mavzular bo‘yicha aniq tahlil",
-              desc: "Har bir xodim o‘z zaif mavzularini ko‘radi va qaysi yo‘nalishni qayta o‘rganish kerakligini biladi.",
-            },
-            {
-              icon: Lock,
-              title: "Haqqoniy imtihon va himoya",
-              desc: "To‘liq ekran nazorati, forse-major vaqt saqlanishi va QR-kodli rasmiy sertifikat tizimi.",
-            },
-          ].map((item) => (
-            <div key={item.title} className="cyber-card p-6">
-              <div className="neon-icon-box !h-11 !w-11">
-                <item.icon className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 text-base font-bold">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </main>
-    </div>
-  );
+    <section className="px-4 pb-20 sm:px-6 lg:px-8"><div className="mx-auto max-w-7xl overflow-hidden rounded-[28px] border border-cyan-200/20 bg-[radial-gradient(ellipse_at_80%_50%,rgba(8,145,178,.2),transparent_45%),linear-gradient(110deg,#0B1D35,#071225)] p-7 sm:p-10 lg:p-14"><div className="grid items-center gap-8 md:grid-cols-[1fr_auto]"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-300">Keyingi qadam</p><h2 className="mt-3 max-w-2xl text-3xl font-black text-white sm:text-4xl">Xavfsizlik — bir martalik dars emas, kundalik odat.</h2><p className="mt-4 max-w-xl text-sm leading-6 text-slate-400">Bepul demo mashqni sinab ko‘ring yoki tashkilotingiz tomonidan berilgan hisob orqali tizimga kiring.</p></div><div className="flex flex-col gap-3 sm:flex-row md:flex-col"><Link href="/simulator" className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-extrabold text-slate-950 hover:bg-cyan-200">Demo boshlash <ArrowRight className="h-4 w-4"/></Link><Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-5 py-3 text-sm font-bold text-white hover:bg-white/5">Kabinetga kirish</Link></div></div></div></section>
+  </MarketingShell>;
 }

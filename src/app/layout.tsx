@@ -5,8 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin", "cyrillic"] });
 
 export const metadata: Metadata = {
-  title: "CyberLearn — Tashkilotlar uchun kiberxavfsizlik o‘quv portali",
-  description: "Raqamli xavfsizlik bilimdan boshlanadi. Phishing va ijtimoiy muhandislikka qarshi amaliy trenajyor.",
+  title: "CyberAware UZ — Cybersecurity Awareness Platform",
+  description: "Kiberxavfsizlikni amaliy mashqlar, phishing simulyatsiyasi va o‘quv qo‘llanmalari orqali o‘rganing.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

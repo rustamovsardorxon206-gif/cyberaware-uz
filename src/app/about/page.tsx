@@ -1,0 +1,14 @@
+import Link from "next/link";
+import { ArrowRight, BookOpenCheck, Building2, Eye, GraduationCap, ShieldCheck, Target, Users } from "lucide-react";
+import { MarketingShell } from "@/components/MarketingShell";
+import { PageIntro } from "@/components/PageIntro";
+
+const principles = [
+  { icon: Target, title: "Amaliy o‘rganish", desc: "Nazariy tushunchalarni real hayotga yaqin, lekin xavfsiz simulyatsiyalar bilan mustahkamlash." },
+  { icon: Eye, title: "Ongli qaror", desc: "Foydalanuvchiga xabarni shunchaki belgilash emas, nima uchun xavfli ekanini tushuntirish." },
+  { icon: Users, title: "Jamoaviy madaniyat", desc: "Kiberxavfsizlikni faqat IT bo‘limining vazifasi emas, barcha xodimlarning kundalik odatiga aylantirish." },
+];
+
+export default function AboutPage() {
+  return <MarketingShell><PageIntro eyebrow="ABOUT CYBERAWARE / 05" title={<>Texnologiya himoya qiladi. <span className="text-cyan-300">Bilim esa oldini oladi.</span></>} description="CyberAware UZ — tashkilot va foydalanuvchilarda kiberxavfsizlik savodxonligini amaliy mashqlar orqali rivojlantirishga mo‘ljallangan o‘quv platformasi."/><section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"><div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr]"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-300">Bizning yondashuv</p><h2 className="mt-3 text-3xl font-black text-white">Xavfsizlikni tushunishdan boshlang.</h2><p className="mt-4 text-sm leading-7 text-slate-400">Ko‘plab raqamli xavflar insonning birgina shoshilinch qaroridan foydalanadi. Shu sababli platforma foydalanuvchiga xatoni jazolashdan ko‘ra, xavf belgilarini ko‘rish, savol berish va to‘g‘ri qaror qabul qilishni o‘rgatishga qaratilgan.</p><Link href="/academy" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-cyan-300 px-4 py-3 text-xs font-extrabold text-slate-950">O‘rganishni boshlash <ArrowRight className="h-4 w-4"/></Link></div><div className="grid gap-3 sm:grid-cols-2">{[{i:GraduationCap,t:"O‘quv platformasi",d:"Darslar va amaliy mashqlar"},{i:Building2,t:"Tashkilotlar uchun",d:"Jamoa xabardorligini oshirish"},{i:ShieldCheck,t:"Xavfsiz simulyatsiya",d:"Haqiqiy zararli havolalarsiz"},{i:BookOpenCheck,t:"Tushunarli tahlil",d:"Har bir qaror uchun izoh"}].map(x=><div key={x.t} className="rounded-2xl border border-white/10 bg-[#09172A] p-5"><x.i className="h-6 w-6 text-cyan-300"/><h3 className="mt-4 text-sm font-bold text-white">{x.t}</h3><p className="mt-1 text-xs text-slate-500">{x.d}</p></div>)}</div></div><div className="mt-14 grid gap-4 md:grid-cols-3">{principles.map(p=><div key={p.title} className="rounded-2xl border border-white/10 bg-white/[.025] p-6"><p.icon className="h-6 w-6 text-cyan-300"/><h3 className="mt-4 font-bold text-white">{p.title}</h3><p className="mt-2 text-xs leading-6 text-slate-500">{p.desc}</p></div>)}</div></section></MarketingShell>;
+}
