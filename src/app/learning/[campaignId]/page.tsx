@@ -21,6 +21,8 @@ import {
   Award,
   Globe,
   AlertTriangle,
+  Camera,
+  VideoOff,
 } from "lucide-react";
 
 interface ScenarioItem {
@@ -85,6 +87,11 @@ export default function ProctoredSimulatorPage() {
   const [warningBanner, setWarningBanner] = useState<string | null>(null);
   const [isOffline, setIsOffline] = useState(false);
   const [blurScreen, setBlurScreen] = useState(false);
+  const [cameraStatus, setCameraStatus] = useState<"idle" | "active" | "denied">("idle");
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
+  const previewVideoRef = useRef<HTMLVideoElement | null>(null);
+  const examVideoRef = useRef<HTMLVideoElement | null>(null);
 
   // Language / AI Translation state
   const [lang, setLang] = useState<"uz" | "ru" | "en">("uz");
@@ -138,7 +145,7 @@ export default function ProctoredSimulatorPage() {
   }, [params.campaignId, router]);
 
   const sendProctorEvent = useCallback(
-    async (event: string) => {
+    async (event: string, extra?: { cameraSnapshot?: string }) => {
       if (!attempt || attempt.status === "COMPLETED") return;
       try {
         const res = await fetch(`/api/v1/learning/attempts/${attempt.id}/proctor`, {
@@ -148,6 +155,7 @@ export default function ProctoredSimulatorPage() {
             event,
             remainingSeconds: remainingRef.current,
             currentQuestionIdx: activeIdxRef.current,
+            ...(extra?.cameraSnapshot ? { cameraSnapshot: extra.cameraSnapshot } : {}),
           }),
         });
         if (res.ok) {
@@ -253,7 +261,103 @@ export default function ProctoredSimulatorPage() {
     };
   }, [examStarted, attempt?.status, sendProctorEvent]);
 
+  const stopCamera = useCallback(() => {
+    if (cameraStreamRef.current) {
+      cameraStreamRef.current.getTracks().forEach((t) => t.stop());
+      cameraStreamRef.current = null;
+    }
+  }, []);
+
+  const requestCameraPermission = useCallback(async (): Promise<boolean> => {
+    setCameraError(null);
+    if (cameraStreamRef.current) {
+      setCameraStatus("active");
+      return true;
+    }
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      setCameraStatus("denied");
+      setCameraError("Brauzeringiz kamerani qo‘llab-quvvatlamaydi yoki HTTPS ulanish kerak.");
+      return false;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: "user" },
+        audio: false,
+      });
+      cameraStreamRef.current = stream;
+      setCameraStatus("active");
+      if (previewVideoRef.current) {
+        previewVideoRef.current.srcObject = stream;
+        previewVideoRef.current.play().catch(() => {});
+      }
+      if (examVideoRef.current) {
+        examVideoRef.current.srcObject = stream;
+        examVideoRef.current.play().catch(() => {});
+      }
+      return true;
+    } catch {
+      setCameraStatus("denied");
+      setCameraError("Kameraga ruxsat berilmadi. Imtihon nazorati uchun brauzerda kamera ruxsatini yoqing.");
+      sendProctorEvent("CAMERA_DENIED");
+      return false;
+    }
+  }, [sendProctorEvent]);
+
+  const captureAndSendSnapshot = useCallback(() => {
+    const video = examVideoRef.current || previewVideoRef.current;
+    if (!video || !cameraStreamRef.current || video.readyState < 2) return;
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 320;
+      canvas.height = 240;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+      if (dataUrl.length < 140000) {
+        sendProctorEvent("CAMERA_SNAPSHOT", { cameraSnapshot: dataUrl });
+      }
+    } catch {
+      // Ignore transient capture errors
+    }
+  }, [sendProctorEvent]);
+
+  // Attach active stream to mounted video elements & capture every 10s during exam
+  useEffect(() => {
+    const stream = cameraStreamRef.current;
+    if (stream && previewVideoRef.current && previewVideoRef.current.srcObject !== stream) {
+      previewVideoRef.current.srcObject = stream;
+      previewVideoRef.current.play().catch(() => {});
+    }
+    if (stream && examVideoRef.current && examVideoRef.current.srcObject !== stream) {
+      examVideoRef.current.srcObject = stream;
+      examVideoRef.current.play().catch(() => {});
+    }
+  }, [examStarted, cameraStatus]);
+
+  useEffect(() => {
+    if (!examStarted || !attempt || attempt.status !== "IN_PROGRESS" || cameraStatus !== "active") {
+      return;
+    }
+    const first = setTimeout(() => captureAndSendSnapshot(), 1500);
+    const interval = setInterval(() => captureAndSendSnapshot(), 10000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(interval);
+    };
+  }, [examStarted, attempt?.status, cameraStatus, captureAndSendSnapshot]);
+
+  useEffect(() => {
+    if (attempt?.status === "COMPLETED") {
+      stopCamera();
+    }
+    return () => stopCamera();
+  }, [attempt?.status, stopCamera]);
+
   async function enterFullscreen() {
+    if (cameraStatus !== "active") {
+      await requestCameraPermission();
+    }
     try {
       await document.documentElement.requestFullscreen();
       setIsFullscreen(true);
@@ -343,6 +447,7 @@ export default function ProctoredSimulatorPage() {
       });
       const d = await res.json();
       if (res.ok) {
+        stopCamera();
         if (document.fullscreenElement) {
           document.exitFullscreen().catch(() => {});
         }
@@ -414,6 +519,46 @@ export default function ProctoredSimulatorPage() {
             <p>• Boshqa tab yoki dasturga <strong>3 marta</strong> o‘tsangiz, test avtomatik bloklanadi (faqat Admin ruxsati bilan ochiladi).</p>
             <p>• Svet yoki internet uzilsa (forse-major), vaqtingiz avtomatik to‘xtatiladi va qayta ulanganda saqlangan joyidan davom etadi.</p>
             <p>• Har bir xabarda jo‘natuvchi manzili va havola ustiga sichqoncha olib borib tekshiring.</p>
+            <p>• Halol imtihon nazorati uchun <strong>kamera ruxsati</strong> so‘raladi va imtihon davomida nazorat kadrlari admin kuzatuviga yuboriladi.</p>
+          </div>
+
+          <div className="mt-4 rounded-xl border border-cyan-500/25 bg-[#081326] p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                <Camera className="h-4 w-4 text-cyan-400" />
+                <span>Kamera nazorati</span>
+              </div>
+              {cameraStatus === "active" ? (
+                <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                  ● Kamera faol
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={requestCameraPermission}
+                  className="rounded-lg bg-cyan-500/20 px-3 py-1.5 text-[11px] font-bold text-cyan-300 hover:bg-cyan-500 hover:text-slate-950"
+                >
+                  Kameraga ruxsat berish
+                </button>
+              )}
+            </div>
+            {cameraStatus === "active" && (
+              <div className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-black">
+                <video
+                  ref={previewVideoRef}
+                  muted
+                  playsInline
+                  autoPlay
+                  className="h-40 w-full object-cover"
+                />
+              </div>
+            )}
+            {cameraError && (
+              <p className="mt-2 flex items-center gap-1.5 text-[11px] text-amber-300">
+                <VideoOff className="h-3.5 w-3.5 shrink-0" />
+                {cameraError}
+              </p>
+            )}
           </div>
 
           <div className="mt-6 flex gap-3">
@@ -851,6 +996,39 @@ export default function ProctoredSimulatorPage() {
           </div>
         </section>
       </main>
+
+      {examStarted && attempt.status === "IN_PROGRESS" && (
+        <div className="fixed bottom-4 left-4 z-40 overflow-hidden rounded-2xl border border-cyan-400/35 bg-[#071326]/95 shadow-2xl backdrop-blur-xl">
+          <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-1.5 text-[10px] font-bold">
+            <span className="flex items-center gap-1.5 text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              {cameraStatus === "active" ? "Kamera nazorati faol" : "Kamera o‘chiq"}
+            </span>
+            {cameraStatus !== "active" && (
+              <button
+                type="button"
+                onClick={requestCameraPermission}
+                className="text-cyan-300 underline"
+              >
+                Yoqish
+              </button>
+            )}
+          </div>
+          {cameraStatus === "active" ? (
+            <video
+              ref={examVideoRef}
+              muted
+              playsInline
+              autoPlay
+              className="h-24 w-36 object-cover bg-black"
+            />
+          ) : (
+            <div className="flex h-16 w-36 items-center justify-center text-[10px] text-slate-400">
+              <VideoOff className="mr-1 h-3.5 w-3.5" /> Ruxsat yo‘q
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -55,6 +55,8 @@ export async function GET() {
         ipAddress: a.ipAddress,
         deviceInfo: a.deviceInfo,
         hasTelemetryZip: Boolean(a.telemetryZipBase64),
+        cameraSnapshot: a.cameraSnapshot,
+        cameraUpdatedAt: a.cameraUpdatedAt,
         lastHeartbeatAt: a.lastHeartbeatAt,
       };
     }),

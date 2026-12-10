@@ -239,6 +239,8 @@ model Attempt {
   ipAddress           String?
   telemetryEventsJson String          @default("[]")
   telemetryZipBase64  String?
+  cameraSnapshot      String?
+  cameraUpdatedAt     DateTime?
   aiCoachSummary      String?
   certificateCode     String?         @unique
   lastHeartbeatAt     DateTime        @default(now())

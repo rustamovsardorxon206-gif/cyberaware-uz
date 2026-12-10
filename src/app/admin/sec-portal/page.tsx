@@ -19,6 +19,8 @@ import {
   FileArchive,
   Plus,
   Upload,
+  Camera,
+  X,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -114,6 +116,8 @@ interface LiveAttempt {
   scorePercent: number;
   ipAddress: string | null;
   deviceInfo: string | null;
+  cameraSnapshot: string | null;
+  cameraUpdatedAt: string | null;
 }
 
 export default function HiddenAdminDashboardPage() {
@@ -121,6 +125,7 @@ export default function HiddenAdminDashboardPage() {
   const [tab, setTab] = useState<TabId>("dashboard");
   const [data, setData] = useState<OverviewData | null>(null);
   const [liveAttempts, setLiveAttempts] = useState<LiveAttempt[]>([]);
+  const [selectedCameraId, setSelectedCameraId] = useState<string | null>(null);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
   // Invite form state
@@ -547,7 +552,8 @@ export default function HiddenAdminDashboardPage() {
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-[#3A506B]/60 text-slate-400">
                     <tr>
-                      <th className="py-2.5">Xodim / Email</th>
+                      <th className="py-2.5">Kamera</th>
+                      <th>Xodim / Email</th>
                       <th>IP & Qurilma</th>
                       <th>Savol</th>
                       <th>Tab / Esc</th>
@@ -558,6 +564,29 @@ export default function HiddenAdminDashboardPage() {
                   <tbody className="divide-y divide-[#1E2D45]">
                     {liveAttempts.map((a) => (
                       <tr key={a.id}>
+                        <td className="py-2 pr-3">
+                          {a.cameraSnapshot ? (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCameraId(a.id)}
+                              className="group relative block h-12 w-16 overflow-hidden rounded-lg border border-cyan-400/30 bg-black"
+                              title="Kattalashtirib ko‘rish"
+                            >
+                              <img
+                                src={a.cameraSnapshot}
+                                alt={a.fullName}
+                                className="h-full w-full object-cover transition group-hover:scale-105"
+                              />
+                              {a.isOnline && (
+                                <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                              )}
+                            </button>
+                          ) : (
+                            <span className="inline-flex h-12 w-16 items-center justify-center rounded-lg border border-white/10 bg-[#0B1220] text-[10px] text-slate-500">
+                              <Camera className="h-4 w-4" />
+                            </span>
+                          )}
+                        </td>
                         <td className="py-3">
                           <div className="font-semibold">{a.fullName}</div>
                           <div className="text-[11px] text-slate-400">{a.email}</div>
@@ -611,6 +640,62 @@ export default function HiddenAdminDashboardPage() {
                   </tbody>
                 </table>
               </div>
+
+              {selectedCameraId && (() => {
+                const cam = liveAttempts.find((x) => x.id === selectedCameraId);
+                if (!cam) return null;
+                return (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+                    <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-cyan-400/30 bg-[#09172A] shadow-2xl">
+                      <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+                        <div>
+                          <div className="flex items-center gap-2 text-sm font-bold text-white">
+                            <Camera className="h-4 w-4 text-cyan-400" />
+                            <span>{cam.fullName}</span>
+                            {cam.isOnline && (
+                              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-300">
+                                ● LIVE
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-400">
+                            {cam.email} · Savol: {cam.answeredCount}/{cam.totalScenarios} · Tab: {cam.tabSwitchCount}/3
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCameraId(null)}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <div className="bg-black p-3">
+                        {cam.cameraSnapshot ? (
+                          <img
+                            src={cam.cameraSnapshot}
+                            alt={cam.fullName}
+                            className="mx-auto max-h-[340px] w-full rounded-xl object-contain"
+                          />
+                        ) : (
+                          <div className="flex h-56 items-center justify-center text-xs text-slate-400">
+                            Kamera kadri hali kelmagan
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 text-[11px] text-slate-400">
+                        <span>IP: {cam.ipAddress || "—"}</span>
+                        <span>
+                          Oxirgi kadr:{" "}
+                          {cam.cameraUpdatedAt
+                            ? new Date(cam.cameraUpdatedAt).toLocaleTimeString("uz-UZ")
+                            : "—"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 

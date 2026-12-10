@@ -11,9 +11,12 @@ const proctorSchema = z.object({
     "OFFLINE_DETECTED",
     "DEVTOOLS_ATTEMPT",
     "SCREENSHOT_ATTEMPT",
+    "CAMERA_SNAPSHOT",
+    "CAMERA_DENIED",
   ]),
   remainingSeconds: z.number().int().min(0).optional(),
   currentQuestionIdx: z.number().int().min(0).optional(),
+  cameraSnapshot: z.string().max(150000).optional(),
 });
 
 export async function POST(req: Request, { params }: { params: { id: string } }) {
@@ -36,7 +39,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 
   const events = JSON.parse(attempt.telemetryEventsJson || "[]");
   const nowIso = new Date().toISOString();
-  const { event, remainingSeconds, currentQuestionIdx } = parsed.data;
+  const { event, remainingSeconds, currentQuestionIdx, cameraSnapshot } = parsed.data;
 
   let nextStatus = attempt.status;
   let tabSwitchCount = attempt.tabSwitchCount;
@@ -57,9 +60,20 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     offlinePauseCount += 1;
     nextStatus = "PAUSED_OFFLINE";
     events.push({ type: "PAUSED_FORCE_MAJEURE", remainingSeconds, ts: nowIso });
-  } else if (event === "DEVTOOLS_ATTEMPT" || event === "SCREENSHOT_ATTEMPT") {
+  } else if (
+    event === "DEVTOOLS_ATTEMPT" ||
+    event === "SCREENSHOT_ATTEMPT" ||
+    event === "CAMERA_DENIED"
+  ) {
     events.push({ type: event, ts: nowIso });
   }
+
+  const validSnapshot =
+    cameraSnapshot &&
+    (cameraSnapshot.startsWith("data:image/jpeg;base64,") ||
+      cameraSnapshot.startsWith("data:image/webp;base64,"))
+      ? cameraSnapshot
+      : undefined;
 
   const updated = await prisma.attempt.update({
     where: { id: attempt.id },
@@ -72,6 +86,9 @@ export async function POST(req: Request, { params }: { params: { id: string } })
       currentQuestionIdx: currentQuestionIdx ?? attempt.currentQuestionIdx,
       lastHeartbeatAt: new Date(),
       telemetryEventsJson: JSON.stringify(events),
+      ...(validSnapshot
+        ? { cameraSnapshot: validSnapshot, cameraUpdatedAt: new Date() }
+        : {}),
     },
   });
 
