@@ -12,7 +12,7 @@ const links = [
   { href: "/simulator", label: "Simulyator" },
   { href: "/analytics", label: "Natijalar" },
   { href: "/certificates", label: "Sertifikatlar" },
-  { href: "/organizations", label: "Tashkilotlar" },
+  { href: "/about", label: "Men haqimda" },
   { href: "/help", label: "Yordam" },
 ];
 
