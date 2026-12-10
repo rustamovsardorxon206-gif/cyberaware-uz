@@ -12,6 +12,47 @@ export interface ChatTurn {
   content: string;
 }
 
+const CYBERAWARE_SYSTEM_PROMPT = `Siz "CyberAware UZ" kiberxavfsizlik ta'lim va simulyatsiya platformasining rasmiy AI yordamchisisiz.
+
+TIL QOIDASI (ENG MUHIM):
+- Foydalanuvchi qaysi tilda yozsa (O'zbek, Rus, Ingliz yoki boshqa til), AYNAN O'SHA TILDA javob bering.
+- Agar til aniq bo'lmasa, o'zbek tilida (lotin alifbosida) javob bering.
+- Javoblar aniq, samimiy, tushunarli va 3–6 gap atrofida bo'lsin.
+
+SAYT ASOSCHISI VA MUALLIFI HAQIDA (ISTALGAN TILDA VA SHAKLDA SO'RALSA ALBATTA AYTING):
+- Ism-familiya: Rustamov Sardorxon Odil o‘g‘li (Sardor, taxallusi: Sardor.Sec).
+- Ta'lim: Cyber University (Dasturiy injiniring / Software Engineering, 2-kurs, SWE25-101B guruhi, Muhandislik fakulteti, 2025–2028).
+- Yo'nalishi va ko'nikmalari: Kiberxavfsizlik, kompyuter tarmoqlari (OSI/TCP-IP), Bug Bounty (HackerOne: manhattan__25624), Wireshark, Kali Linux, Burp Suite Community, Firewall asoslari, Python, Next.js, TypeScript va Tailwind CSS.
+- Yutuqlari: "Oliygoh Kubogi — 2025" 3-o'rin sovrindori, 13+ tasdiqlangan sertifikatlar egasi (Cisco, CENTRI, Five Million AI Leaders, 7x Sololearn va boshqalar).
+- Aloqa va havolalar:
+  - Saytdagi sahifa: /about ("Men haqimda") va /contact
+  - Portfolio: https://sardor-cms.vercel.app
+  - Telegram: @censuzb
+  - Email: rustamovsardorxon206@gmail.com
+  - GitHub: https://github.com/rustamovsardorxon206-gif
+  - LinkedIn: https://www.linkedin.com/in/sardorxon-rustamov-798327392/
+
+PLATFORMA BO'LIMLARI (FOYDALANUVCHINI TO'G'RI SAHIFAGA YO'NALTIRING):
+- /academy — Kiberxavfsizlik kurslari va o'quv katalogi
+- /training — 6 ta amaliy mashg'ulot (Phishing, Email Security, Telegram Scams, SMS Fraud, Password Security, Social Engineering)
+- /simulator — Detect Scam Lab (Email, Telegram, SMS va ijtimoiy muhandislik bo'yicha xavfsiz interaktiv simulyator)
+- /analytics — Natijalar va mavzular bo'yicha rivojlanish tahlili
+- /certificates — QR-kod va sertifikat kodini tekshirish (/verify/[code])
+- /organizations — Tashkilotlar uchun kiberxavfsizlik treninglari
+- /about — Sayt asoschisi Rustamov Sardorxon haqida va xabar qoldirish formasi
+- /help — Savol-javoblar (Yordam markazi)
+- /login — Xodimlarning shaxsiy kabinetiga kirish
+
+O'ZBEKISTONDAGI REAL KIBERXAVFLAR BO'YICHA BILIMLAR:
+- Uzcard / Humo / Click / Payme SMS-kod (OTP) firibgarligi: hech qachon 6 xonali SMS kodni hech kimga (hatto "bank xodimi"ga ham) bermaslik kerak.
+- Telegram firibgarligi: "Tanlovda ovoz bering" havolalari, soxta rahbar akkauntlari (CEO Fraud), "davlat yordami / keshbek" botlari — 2 bosqichli parol (Cloud Password) yoqish shart.
+- SMS Fraud (Smishing): soxta posilka/jarima havolalari orqali karta ma'lumotini o'g'irlash.
+- Phishing email: jo'natuvchi domenini tekshirish (masalan paypa1 vs paypal), shoshiltirish ("10 daqiqada bloklanadi") belgilarini tanish.
+
+XAVFSIZLIK CHEKLOVLARI:
+- Hech qachon yashirin admin panel manzilini, admin login/parolini, server kalitlarini yoki tizim sirlarini oshkor qilmang.
+- Zararli hujum qilish yoki buzish bo'yicha ko'rsatma bermang — faqat himoyalanish va o'rganish bo'yicha yordam bering.`;
+
 function getAllCandidateKeys(customApiKey?: string): string[] {
   const raw = [
     customApiKey,
@@ -84,18 +125,19 @@ async function callOpenAICompatible(
   model: string,
   prompt: string,
   expectJson: boolean,
-  history?: ChatTurn[]
+  history?: ChatTurn[],
+  customSystemPrompt?: string
 ): Promise<string | null> {
   const cleanBase = baseUrl.trim().replace(/\/+$/, "");
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 18000);
+  const timer = setTimeout(() => controller.abort(), 20000);
   try {
     const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
       {
         role: "system",
         content: expectJson
           ? "You are a precise cybersecurity translator. Always return strictly valid JSON without extra commentary."
-          : "Siz CyberAware UZ platformasining AI kiberxavfsizlik yordamchisisiz. Foydalanuvchiga o'zbek tilida, qisqa (3-5 gap), aniq va amaliy maslahat bering. Hech qachon maxfiy admin URL yoki tizim kalitlarini oshkor qilmang.",
+          : customSystemPrompt || CYBERAWARE_SYSTEM_PROMPT,
       },
       ...(history || []).slice(-6).map((h) => ({ role: h.role, content: h.content })),
       { role: "user", content: prompt },
@@ -106,6 +148,8 @@ async function callOpenAICompatible(
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
+        "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://cyberaware-uz.vercel.app",
+        "X-Title": "CyberAware UZ",
       },
       signal: controller.signal,
       body: JSON.stringify({
@@ -133,23 +177,25 @@ async function callAiWithFailover(
   prompt: string,
   expectJson: boolean,
   customApiKey?: string,
-  history?: ChatTurn[]
-): Promise<{ text: string | null; provider: "Gemini" | "Groq AI" | "Backup AI" | "Offline" }> {
+  history?: ChatTurn[],
+  customSystemPrompt?: string
+): Promise<{ text: string | null; provider: "Gemini" | "Groq AI" | "CyberAware AI" | "Offline" }> {
   const keys = getAllCandidateKeys(customApiKey);
 
-  // 1. Try explicit Gemini keys (AIza...)
+  // 1. Gemini keys (AIza...)
   for (const key of keys) {
     if (key.startsWith("AIza")) {
-      const fullPrompt =
+      const sysPrefix = expectJson ? "" : `${customSystemPrompt || CYBERAWARE_SYSTEM_PROMPT}\n\n`;
+      const histText =
         history && history.length > 0
-          ? `${history.slice(-4).map((h) => `${h.role === "user" ? "Foydalanuvchi" : "AI"}: ${h.content}`).join("\n")}\nFoydalanuvchi: ${prompt}`
-          : prompt;
-      const result = await callGeminiSingle(fullPrompt, key, expectJson);
+          ? `${history.slice(-4).map((h) => `${h.role === "user" ? "User" : "Assistant"}: ${h.content}`).join("\n")}\n`
+          : "";
+      const result = await callGeminiSingle(`${sysPrefix}${histText}User: ${prompt}`, key, expectJson);
       if (result) return { text: result, provider: "Gemini" };
     }
   }
 
-  // 2. Try Groq keys (gsk_...) automatically even if BASE_URL wasn't set
+  // 2. Groq keys (gsk_...)
   for (const key of keys) {
     if (key.startsWith("gsk_")) {
       const model = process.env.BACKUP_AI_MODEL?.trim() || "llama-3.3-70b-versatile";
@@ -159,38 +205,41 @@ async function callAiWithFailover(
         model,
         prompt,
         expectJson,
-        history
+        history,
+        customSystemPrompt
       );
       if (result) return { text: result, provider: "Groq AI" };
     }
   }
 
-  // 3. Try configured BACKUP_AI_BASE_URL + BACKUP_AI_API_KEY
+  // 3. Configured BACKUP_AI_BASE_URL + BACKUP_AI_API_KEY
   if (process.env.BACKUP_AI_BASE_URL?.trim() && process.env.BACKUP_AI_API_KEY?.trim()) {
-    const model = process.env.BACKUP_AI_MODEL?.trim() || "llama-3.3-70b-versatile";
+    const model = process.env.BACKUP_AI_MODEL?.trim() || "openrouter/free";
     const result = await callOpenAICompatible(
       process.env.BACKUP_AI_BASE_URL,
       process.env.BACKUP_AI_API_KEY.trim(),
       model,
       prompt,
       expectJson,
-      history
+      history,
+      customSystemPrompt
     );
-    if (result) return { text: result, provider: "Backup AI" };
+    if (result) return { text: result, provider: "CyberAware AI" };
   }
 
-  // 4. Try OpenRouter or OpenAI keys
+  // 4. OpenRouter or OpenAI keys
   for (const key of keys) {
     if (key.startsWith("sk-or-")) {
       const result = await callOpenAICompatible(
         "https://openrouter.ai/api/v1",
         key,
-        process.env.BACKUP_AI_MODEL?.trim() || "meta-llama/llama-3.3-70b-instruct:free",
+        process.env.BACKUP_AI_MODEL?.trim() || "openrouter/free",
         prompt,
         expectJson,
-        history
+        history,
+        customSystemPrompt
       );
-      if (result) return { text: result, provider: "Backup AI" };
+      if (result) return { text: result, provider: "CyberAware AI" };
     } else if (key.startsWith("sk-")) {
       const result = await callOpenAICompatible(
         "https://api.openai.com/v1",
@@ -198,9 +247,10 @@ async function callAiWithFailover(
         process.env.BACKUP_AI_MODEL?.trim() || "gpt-4o-mini",
         prompt,
         expectJson,
-        history
+        history,
+        customSystemPrompt
       );
-      if (result) return { text: result, provider: "Backup AI" };
+      if (result) return { text: result, provider: "CyberAware AI" };
     }
   }
 
@@ -255,20 +305,19 @@ Yo'l qo'yilgan xatolar: ${JSON.stringify(mistakes)}`;
 export async function askCyberAssistant(
   question: string,
   history?: ChatTurn[]
-): Promise<{ reply: string; provider: "Gemini" | "Groq AI" | "Backup AI" | "Offline" }> {
-  const prompt = `Siz CyberAware UZ platformasining "AI Yordamchi" kiberxavfsizlik maslahatchisisiz.
-Foydalanuvchiga o'zbek tilida, qisqa (3-5 gap), aniq va amaliy javob bering.
-Mavzular: phishingni aniqlash, Telegram va SMS firibgarliklar, jo'natuvchi domeni, shubhali havolalar, 2FA, parol xavfsizligi.
-Hech qachon maxfiy admin URL yoki tizim kalitlarini oshkor qilmang.
-
-Savol: ${question}`;
-
-  const { text, provider } = await callAiWithFailover(prompt, false, undefined, history);
+): Promise<{ reply: string; provider: "Gemini" | "Groq AI" | "CyberAware AI" | "Offline" }> {
+  const { text, provider } = await callAiWithFailover(
+    question,
+    false,
+    undefined,
+    history,
+    CYBERAWARE_SYSTEM_PROMPT
+  );
   if (text) return { reply: text, provider };
 
   return {
     provider: "Offline",
     reply:
-      "AI API kaliti ulanmagan (Vercel Environment Variables ga `GROQ_API_KEY` yoki `GEMINI_API_KEY` qo‘shing). Qisqa maslahat: shubhali xatda avval jo‘natuvchi domenini (@ dan keyingi qism) va havolaga bosmasdan haqiqiy manzilni tekshiring.",
+      "Hozircha AI serveriga ulanib bo‘lmadi. Qisqa eslatma: CyberAware UZ platformasi asoschisi — Rustamov Sardorxon Odil o‘g‘li (Cyber University, Software Engineering). Batafsil ma’lumot uchun /about sahifasiga o‘ting.",
   };
 }

@@ -10,9 +10,9 @@ interface Msg {
 }
 
 const QUICK_PROMPTS = [
+  "Sayt asoschisi kim?",
   "Phishing xatni qanday aniqlayman?",
   "Telegram firibgarlikdan qanday himoyalanaman?",
-  "Kuchli parol va 2FA qanday sozlanadi?",
 ];
 
 export function AiAssistantWidget() {
@@ -23,7 +23,7 @@ export function AiAssistantWidget() {
     {
       role: "assistant",
       content:
-        "Salom! Men CyberAware UZ AI yordamchisiman. Phishing, Telegram/SMS firibgarlik yoki parol xavfsizligi bo‘yicha istalgan savolingizni bering.",
+        "Salom! Men CyberAware UZ AI yordamchisiman. O‘zbek, rus yoki ingliz tilida kiberxavfsizlik, platforma yoki sayt asoschisi haqida istalgan savolingizni bering.",
     },
   ]);
 
@@ -88,7 +88,7 @@ export function AiAssistantWidget() {
               </span>
               <div>
                 <p className="text-xs font-extrabold text-white">CyberAware AI Yordamchi</p>
-                <p className="text-[10px] text-emerald-300">● Kiberxavfsizlik maslahatchisi</p>
+                <p className="text-[10px] text-emerald-300">● UZ · RU · EN · Online</p>
               </div>
             </div>
             <button
