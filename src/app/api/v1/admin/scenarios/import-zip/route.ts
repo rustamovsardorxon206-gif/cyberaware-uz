@@ -40,7 +40,7 @@ function mapTopicCode(rawTopic: unknown, topicByCode: Map<string, string>, topic
   if (!s) return defaultId;
   if (topicByCode.has(s)) return topicByCode.get(s)!;
   const low = s.toLowerCase();
-  for (const [name, id] of topicByName.entries()) {
+  for (const [name, id] of Array.from(topicByName.entries())) {
     if (low.includes(name) || name.includes(low)) return id;
   }
   if (low.includes("jo'natuvchi") || low.includes("jo‘natuvchi") || low.includes("manzil")) {
