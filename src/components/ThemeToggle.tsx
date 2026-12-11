@@ -7,10 +7,15 @@ export function ThemeToggle() {
   const [dark, setDark] = useState(true);
 
   useEffect(() => {
-    const saved = localStorage.getItem("cyberlearn-theme");
-    const isDark = saved ? saved === "dark" : true;
-    setDark(isDark);
-    document.documentElement.classList.toggle("dark", isDark);
+    const apply = () => {
+      const saved = localStorage.getItem("cyberlearn-theme");
+      const isDark = saved ? saved === "dark" : true;
+      setDark(isDark);
+      document.documentElement.classList.toggle("dark", isDark);
+    };
+    apply();
+    window.addEventListener("cyberlearn-theme-change", apply);
+    return () => window.removeEventListener("cyberlearn-theme-change", apply);
   }, []);
 
   function toggle() {
@@ -18,6 +23,7 @@ export function ThemeToggle() {
     setDark(next);
     localStorage.setItem("cyberlearn-theme", next ? "dark" : "light");
     document.documentElement.classList.toggle("dark", next);
+    window.dispatchEvent(new Event("cyberlearn-theme-change"));
   }
 
   return (

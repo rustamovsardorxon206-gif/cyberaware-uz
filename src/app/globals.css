@@ -109,3 +109,127 @@
 }
 
 summary::-webkit-details-marker { display: none; }
+
+
+/* Full Light Mode support when ThemeToggle switches off .dark on <html> */
+html:not(.dark) {
+  color-scheme: light;
+}
+
+html:not(.dark) body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html:not(.dark) .cyber-grid {
+  background-image:
+    linear-gradient(rgba(2, 132, 199, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(2, 132, 199, 0.08) 1px, transparent 1px);
+}
+
+/* Main dark shell & section backgrounds -> crisp light surfaces */
+html:not(.dark) [class*="bg-[#050B18]"],
+html:not(.dark) [class*="bg-[#040B1E]"],
+html:not(.dark) [class*="bg-[#030814]"],
+html:not(.dark) [class*="bg-[#06101F]"],
+html:not(.dark) [class*="bg-[#071222]"] {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html:not(.dark) header[class*="bg-[#050B18"] {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html:not(.dark) footer[class*="bg-[#030814]"] {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+/* Dark cards & panels -> clean white cards */
+html:not(.dark) [class*="bg-[#09172A]"],
+html:not(.dark) [class*="bg-[#09172B]"],
+html:not(.dark) [class*="bg-[#081528]"],
+html:not(.dark) [class*="bg-[#071326]"],
+html:not(.dark) [class*="bg-[#07152B]"],
+html:not(.dark) [class*="bg-[#0A1A33]"],
+html:not(.dark) [class*="bg-[#0B1B33]"],
+html:not(.dark) [class*="bg-[#050D1B]"],
+html:not(.dark) [class*="bg-[#081326]"],
+html:not(.dark) [class*="bg-[#0B1220]"],
+html:not(.dark) [class*="from-[#0B1D36]"],
+html:not(.dark) [class*="from-[#0A1E38]"],
+html:not(.dark) [class*="from-[#0A1D36]"],
+html:not(.dark) [class*="bg-white/["] {
+  background-image: none !important;
+  background-color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06) !important;
+}
+
+html:not(.dark) [class*="bg-[#050D1B]"] {
+  background-color: #f8fafc !important;
+}
+
+/* Text contrast in Light Mode */
+html:not(.dark) .text-white {
+  color: #0f172a !important;
+}
+
+html:not(.dark) .text-slate-100,
+html:not(.dark) .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html:not(.dark) .text-slate-300 {
+  color: #334155 !important;
+}
+
+html:not(.dark) .text-slate-400 {
+  color: #475569 !important;
+}
+
+html:not(.dark) .text-cyan-200,
+html:not(.dark) .text-cyan-300 {
+  color: #0284c7 !important;
+}
+
+html:not(.dark) .text-emerald-200,
+html:not(.dark) .text-emerald-300 {
+  color: #047857 !important;
+}
+
+html:not(.dark) .text-amber-200,
+html:not(.dark) .text-amber-300 {
+  color: #b45309 !important;
+}
+
+html:not(.dark) .text-rose-200,
+html:not(.dark) .text-rose-300 {
+  color: #be123c !important;
+}
+
+/* Preserve white text on solid gradient primary buttons */
+html:not(.dark) .cyber-btn-primary,
+html:not(.dark) .cyber-btn-primary * {
+  color: #ffffff !important;
+}
+
+/* Borders in Light Mode */
+html:not(.dark) [class*="border-white/"] {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html:not(.dark) [class*="border-cyan-300/"] {
+  border-color: rgba(2, 132, 199, 0.25) !important;
+}
+
+/* Inputs in Light Mode */
+html:not(.dark) input,
+html:not(.dark) textarea,
+html:not(.dark) select {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.2) !important;
+}
