@@ -3,65 +3,86 @@ import {
   ArrowRight,
   Award,
   Building2,
-  Code2,
-  ExternalLink,
   Eye,
   GraduationCap,
+  Landmark,
+  Lock,
+  QrCode,
   ShieldCheck,
   Target,
-  Terminal,
-  Trophy,
   Users,
 } from "lucide-react";
 import { MarketingShell } from "@/components/MarketingShell";
 import { PageIntro } from "@/components/PageIntro";
 import { AnimatedContactSection } from "@/components/AnimatedContactSection";
 
-const skills = [
-  "Wireshark",
-  "Kali Linux",
-  "Burp Suite Community",
-  "OSI / TCP-IP",
-  "Firewall asoslari",
-  "Python",
-  "Next.js & TypeScript",
-  "Tailwind CSS",
-  "Bug Bounty (HackerOne)",
+const focusAreas = [
+  "Phishing & Smishing himoyasi",
+  "Ijtimoiy muhandislik (BEC)",
+  "Soxta to‘lov havolalari (Click/Payme)",
+  "Parol gigiyenasi va 2FA",
+  "Shaffof kamera proktoringi",
+  "QR-kodli sertifikatlashtirish",
+  "Korporativ tahlil va hisobot",
+  "Ko‘p tilli AI yordamchi",
 ];
 
-const highlights = [
+const goals = [
   {
-    icon: Trophy,
-    title: "Oliygoh Kubogi — 2025",
-    desc: "3-o‘rin sovrindori, amaliy texnik musobaqalar ishtirokchisi.",
+    icon: Target,
+    title: "Inson omili xavfini kamaytirish",
+    desc: "Kiberhujumlarning aksariyati xodimlarning bitta ehtiyotsiz harakatidan boshlanadi. Maqsadimiz — har bir xodimda barqaror kiber-refleks shakllantirish.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Mahalliy tahdidlarga mos amaliyot",
+    desc: "Ssenariylar O‘zbekistonda ko‘p uchraydigan soxta SMS, Telegram-firibgarlik, soxta soliq/bank xatlari va rahbar nomidan so‘rovlar asosida tuzilgan.",
+  },
+  {
+    icon: Lock,
+    title: "Shaffof va ishonchli baholash",
+    desc: "Proktoring nazorati, oyna almashtirish cheklovi va serverda himoyalangan kalitlar orqali haqiqiy bilim darajasi xolis aniqlanadi.",
+  },
+  {
+    icon: QrCode,
+    title: "Tekshiriladigan QR-sertifikat",
+    desc: "Kamida 70% natija ko‘rsatgan xodimlarga istalgan vaqtda tashqi tizim orqali haqiqiyligini tasdiqlash mumkin bo‘lgan unikal QR-sertifikat beriladi.",
+  },
+];
+
+const audiences = [
+  {
+    icon: Landmark,
+    title: "Davlat va moliya tashkilotlari",
+    desc: "Xodimlarning maxfiy hujjatlar va moliyaviy operatsiyalar bilan ishlashda xavfsizlik intizomini oshirish.",
+  },
+  {
+    icon: Building2,
+    title: "Xususiy kompaniyalar va IT jamoalar",
+    desc: "Bo‘limlar kesimida phishing simulyatsiyalari o‘tkazish, zaif nuqtalarni aniqlash va muntazam o‘qitish.",
+  },
+  {
+    icon: GraduationCap,
+    title: "Universitetlar va ta’lim markazlari",
+    desc: "Talabalar hamda o‘qituvchilarni raqamli gigiyena va zamonaviy kiber-tahdidlardan himoyalanishga tayyorlash.",
+  },
+];
+
+const pillars = [
+  {
+    icon: Eye,
+    title: "Amaliy va tushunarli ta’lim",
+    desc: "Quruq nazariya o‘rniga real hayotiy vaziyatlarni xavfsiz muhitda sinab ko‘rish va har bir xatoning sababini darhol tushuntirish.",
   },
   {
     icon: Award,
-    title: "13+ tasdiqlangan sertifikat",
-    desc: "Cisco, CENTRI, Five Million AI Leaders va 7× Sololearn sertifikatlari.",
-  },
-  {
-    icon: Terminal,
-    title: "Sardor.Sec Portfolio",
-    desc: "Full-Stack Developer & Cybersecurity amaliy loyihalari muallifi.",
-  },
-];
-
-const principles = [
-  {
-    icon: Target,
-    title: "Amaliy o‘rganish",
-    desc: "Nazariy tushunchalarni real hayotga yaqin, lekin xavfsiz simulyatsiyalar bilan mustahkamlash.",
-  },
-  {
-    icon: Eye,
-    title: "Ongli qaror",
-    desc: "Foydalanuvchiga xabarni shunchaki belgilash emas, nima uchun xavfli ekanini tushuntirish.",
+    title: "O‘lchanadigan natija",
+    desc: "Har bir kampaniya yakunida tashkilot rahbariyati uchun aniq statistika, zaif mavzular xaritasi va sertifikatlar reyestri.",
   },
   {
     icon: Users,
-    title: "Jamoaviy madaniyat",
-    desc: "Kiberxavfsizlikni barcha xodimlar va talabalarning kundalik odatiga aylantirish.",
+    title: "Jamoaviy xavfsizlik madaniyati",
+    desc: "Kiberxavfsizlikni faqat IT bo‘limining emas, butun tashkilot jamoasining kundalik odatiga aylantirish.",
   },
 ];
 
@@ -69,158 +90,152 @@ export default function AboutPage() {
   return (
     <MarketingShell>
       <PageIntro
-        eyebrow="MEN HAQIMDA · BIZ HAQIMIZDA"
+        eyebrow="BIZ HAQIMIZDA · CYBERAWARE UZ"
         title={
           <>
-            Rustamov <span className="text-cyan-300">Sardorxon</span> Odil o‘g‘li
+            Tashkilotlar <span className="text-cyan-300">kiberxavfsizligini</span> amaliy bilim bilan mustahkamlaymiz
           </>
         }
-        description="Cyber University (Software Engineering, 2-kurs · SWE25-101B) talabasi, kiberxavfsizlik va dasturiy injiniring yo‘nalishida izlanuvchi ishlab chiquvchi — CyberAware UZ platformasi muallifi."
+        description="CyberAware UZ — O‘zbekistondagi davlat va xususiy tashkilotlar xodimlarini zamonaviy kiberhujumlardan himoyalanishga o‘rgatuvchi, proktoringli baholash va QR-sertifikatlashtirishga ega ta’lim platformasi."
       />
 
       <section className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+        {/* Organization Mission Hero Card */}
         <div className="relative overflow-hidden rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-[#0B1D36] via-[#081527] to-[#050C1A] p-6 sm:p-10">
           <div className="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl animate-pulse" />
 
-          <div className="relative grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+          <div className="relative grid items-center gap-8 lg:grid-cols-[0.75fr_1.25fr]">
             <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-              <div className="relative flex h-28 w-28 items-center justify-center rounded-3xl border border-cyan-300/40 bg-[#050D1B] shadow-[0_0_45px_rgba(34,211,238,.25)] transition duration-500 hover:scale-105">
-                <div className="pointer-events-none absolute inset-0 rounded-3xl border border-cyan-300/30 animate-ping opacity-20" />
-                <span className="text-3xl font-black tracking-tight text-cyan-300">SR</span>
+              <div className="relative flex h-28 w-28 overflow-hidden rounded-3xl border border-cyan-300/40 bg-[#050D1B] shadow-[0_0_45px_rgba(34,211,238,.25)] transition duration-500 hover:scale-105">
+                <img src="/logo.jpg" alt="CyberAware UZ" className="h-full w-full object-cover" />
               </div>
 
               <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-bold text-emerald-200">
-                ● Sardor.Sec · Software Engineering &amp; Cyber
+                ● CyberAware UZ · Security Awareness Platform
               </span>
-              <h2 className="mt-3 text-2xl font-black text-white">Sardorxon Rustamov</h2>
+              <h2 className="mt-3 text-2xl font-black text-white">CyberAware UZ</h2>
               <p className="mt-1 text-xs font-medium text-slate-400">
-                Cyber University · Engineering Faculty · 2025–2028
+                O‘rganing · Aniqlang · Himoyalaning
               </p>
 
               <div className="mt-5 flex flex-wrap justify-center gap-2.5 lg:justify-start">
-                <a
-                  href="https://github.com/rustamovsardorxon206-gif"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:-translate-y-0.5 hover:border-cyan-300/40"
+                <Link
+                  href="/simulator"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-300 px-4 py-2 text-xs font-bold text-[#04101E] transition hover:bg-cyan-200"
                 >
-                  GitHub <ExternalLink className="h-3.5 w-3.5 text-cyan-300" />
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/sardorxon-rustamov-798327392/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:-translate-y-0.5 hover:border-cyan-300/40"
+                  Simulyatorni sinash <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/organizations"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white transition hover:border-cyan-300/40"
                 >
-                  LinkedIn <ExternalLink className="h-3.5 w-3.5 text-cyan-300" />
-                </a>
-                <a
-                  href="https://sardor-cms.vercel.app"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-300 px-3.5 py-2 text-xs font-bold text-[#04101E] transition hover:-translate-y-0.5 hover:bg-cyan-200"
-                >
-                  Portfolio <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                  Tashkilotlar uchun
+                </Link>
               </div>
             </div>
 
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-cyan-300">
-                Qisqacha tanishtiruv
-              </p>
-              <p className="mt-3 text-sm leading-7 text-slate-300">
-                Men Rustamov Sardorxon — kiberxavfsizlik, kompyuter tarmoqlari, Bug Bounty
-                (HackerOne: <span className="font-semibold text-cyan-200">manhattan__25624</span>)
-                hamda zamonaviy veb-tizimlarni yaratishga ixtisoslashgan talabaman.{" "}
-                <strong className="text-white">CyberAware UZ</strong> loyihasini tashkilotlar va
-                foydalanuvchilar uchun phishing hamda ijtimoiy muhandislik hujumlariga qarshi
-                amaliy tayyorgarlik platformasi sifatida ishlab chiqdim.
-              </p>
+            <div className="space-y-5">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300">
+                  BIZNING MISSIYAMIZ
+                </p>
+                <p className="mt-2.5 text-sm leading-7 text-slate-200">
+                  Bugungi kunda texnik himoya vositalari qanchalik kuchli bo‘lmasin, eng nozik
+                  nuqta — inson omili bo‘lib qolmoqda. <strong>CyberAware UZ</strong> tashkilotlarga
+                  xodimlarini phishing, ijtimoiy muhandislik va zararli havolalarni oldindan
+                  aniqlashga tizimli ravishda o‘rgatish, bilimini shaffof imtihon orqali tekshirish
+                  va natijani QR-sertifikat bilan tasdiqlash imkonini beradi.
+                </p>
+              </div>
 
-              <div className="mt-5 flex flex-wrap gap-2">
-                {skills.map((skill) => (
+              <div className="flex flex-wrap gap-2">
+                {focusAreas.map((item) => (
                   <span
-                    key={skill}
-                    className="rounded-lg border border-cyan-300/20 bg-[#050D1B] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-300/50 hover:text-cyan-200"
+                    key={item}
+                    className="rounded-xl border border-cyan-300/20 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200"
                   >
-                    {skill}
+                    {item}
                   </span>
                 ))}
               </div>
-
-              <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                {highlights.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.title}
-                      className="rounded-2xl border border-white/10 bg-[#050D1B]/80 p-4 transition duration-300 hover:-translate-y-1 hover:border-cyan-300/30"
-                    >
-                      <Icon className="h-5 w-5 text-cyan-300" />
-                      <h3 className="mt-2.5 text-xs font-bold text-white">{item.title}</h3>
-                      <p className="mt-1 text-[11px] leading-5 text-slate-400">{item.desc}</p>
-                    </div>
-                  );
-                })}
-              </div>
             </div>
           </div>
         </div>
 
-        <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr]">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-300">
-              Platforma yondashuvi
+        {/* Goals Section */}
+        <div>
+          <div className="mb-6">
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300">
+              ASOSIY MAQSADLARIMIZ
             </p>
-            <h2 className="mt-3 text-3xl font-black text-white">
-              Texnologiya himoya qiladi, bilim esa oldini oladi.
+            <h2 className="mt-1 text-2xl font-extrabold text-white">
+              Platforma qanday muammolarni hal qiladi?
             </h2>
-            <p className="mt-4 text-sm leading-7 text-slate-400">
-              Ko‘plab raqamli xavflar insonning birgina shoshilinch qaroridan foydalanadi. Shu
-              sababli platforma foydalanuvchiga xatoni jazolashdan ko‘ra, xavf belgilarini
-              ko‘rish, savol berish va to‘g‘ri qaror qabul qilishni o‘rgatishga qaratilgan.
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            {goals.map((g) => {
+              const Icon = g.icon;
+              return (
+                <div
+                  key={g.title}
+                  className="rounded-2xl border border-white/10 bg-[#081527]/80 p-6 transition hover:border-cyan-300/35"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-300">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-base font-bold text-white">{g.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-300">{g.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Audiences Section */}
+        <div>
+          <div className="mb-6">
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300">
+              KIMLAR UCHUN YARATILGAN
             </p>
-            <Link
-              href="/academy"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-cyan-300 px-4 py-3 text-xs font-extrabold text-slate-950 transition hover:-translate-y-0.5 hover:bg-cyan-200"
-            >
-              O‘rganishni boshlash <ArrowRight className="h-4 w-4" />
-            </Link>
+            <h2 className="mt-1 text-2xl font-extrabold text-white">
+              Har bir tashkilot uchun moslashuvchan yechim
+            </h2>
           </div>
+          <div className="grid gap-5 md:grid-cols-3">
+            {audiences.map((a) => {
+              const Icon = a.icon;
+              return (
+                <div
+                  key={a.title}
+                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+                >
+                  <Icon className="h-6 w-6 text-cyan-300" />
+                  <h3 className="mt-4 text-base font-bold text-white">{a.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">{a.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              { i: GraduationCap, t: "O‘quv platformasi", d: "Darslar va amaliy mashqlar" },
-              { i: Building2, t: "Tashkilotlar uchun", d: "Jamoa xabardorligini oshirish" },
-              { i: ShieldCheck, t: "Xavfsiz simulyatsiya", d: "Haqiqiy zararli havolalarsiz" },
-              { i: Code2, t: "Zamonaviy arxitektura", d: "Next.js, Prisma va PostgreSQL" },
-            ].map((x) => (
+        {/* Principles Section */}
+        <div className="grid gap-5 md:grid-cols-3">
+          {pillars.map((p) => {
+            const Icon = p.icon;
+            return (
               <div
-                key={x.t}
-                className="rounded-2xl border border-white/10 bg-[#09172A] p-5 transition duration-300 hover:-translate-y-1 hover:border-cyan-300/30"
+                key={p.title}
+                className="rounded-2xl border border-cyan-300/15 bg-[#061020] p-6"
               >
-                <x.i className="h-6 w-6 text-cyan-300" />
-                <h3 className="mt-4 text-sm font-bold text-white">{x.t}</h3>
-                <p className="mt-1 text-xs text-slate-500">{x.d}</p>
+                <Icon className="h-5 w-5 text-cyan-300" />
+                <h3 className="mt-3 text-sm font-bold text-white">{p.title}</h3>
+                <p className="mt-2 text-xs leading-6 text-slate-400">{p.desc}</p>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          {principles.map((p) => (
-            <div
-              key={p.title}
-              className="rounded-2xl border border-white/10 bg-white/[.025] p-6 transition duration-300 hover:-translate-y-1 hover:border-cyan-300/25"
-            >
-              <p.icon className="h-6 w-6 text-cyan-300" />
-              <h3 className="mt-4 font-bold text-white">{p.title}</h3>
-              <p className="mt-2 text-xs leading-6 text-slate-500">{p.desc}</p>
-            </div>
-          ))}
-        </div>
-
+        {/* Direct Contact Section */}
         <AnimatedContactSection />
       </section>
     </MarketingShell>

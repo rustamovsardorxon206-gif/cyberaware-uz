@@ -54,7 +54,7 @@ export function SiteFooter() {
               Tashkilotlar
             </Link>
             <Link className="hover:text-cyan-300" href="/about">
-              Men haqimda
+              Biz haqimizda
             </Link>
             <Link className="hover:text-cyan-300" href="/help">
               Yordam markazi
