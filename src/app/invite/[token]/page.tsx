@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ShieldCheck, Building2, Users, CheckCircle2, KeyRound, ArrowRight } from "lucide-react";
+import {ShieldCheck, Building2, Users, CheckCircle2, KeyRound, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { UZ_REGIONS, DEPARTMENTS } from "@/lib/uz-regions";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -37,6 +37,8 @@ export default function InviteRegistrationPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [devCode, setDevCode] = useState<string | null>(null);
@@ -294,15 +296,25 @@ export default function InviteRegistrationPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-400">Yangi parol *</label>
-                <input
-                  type="password"
-                  minLength={8}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="cyber-input"
-                  placeholder="Kamida 8 belgi"
-                />
+                <div className="relative flex items-center">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    minLength={8}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="cyber-input pr-10"
+                    placeholder="Kamida 8 belgi"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Parolni yashirish" : "Parolni ko‘rish"}
+                    className="absolute right-2.5 text-slate-400 transition hover:text-cyan-400"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
                 <div className="mt-1.5 flex gap-1">
                   {[1, 2, 3, 4].map((lvl) => (
                     <span
@@ -320,15 +332,25 @@ export default function InviteRegistrationPage() {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-400">Parolni tasdiqlang *</label>
-                <input
-                  type="password"
-                  minLength={8}
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="cyber-input"
-                  placeholder="Parolni qayta kiriting"
-                />
+                <div className="relative flex items-center">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    minLength={8}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="cyber-input pr-10"
+                    placeholder="Parolni qayta kiriting"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((v) => !v)}
+                    aria-label={showConfirmPassword ? "Parolni yashirish" : "Parolni ko‘rish"}
+                    className="absolute right-2.5 text-slate-400 transition hover:text-cyan-400"
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
             </div>
 

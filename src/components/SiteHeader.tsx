@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { ShieldCheck, Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const links = [
@@ -23,8 +23,8 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-cyan-300/10 bg-[#050B18]/85 backdrop-blur-2xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-300/30 bg-cyan-400/10 text-cyan-300 shadow-[0_0_24px_rgba(34,211,238,.14)] transition group-hover:shadow-[0_0_28px_rgba(34,211,238,.3)]">
-            <ShieldCheck className="h-5 w-5" />
+          <span className="flex h-10 w-10 overflow-hidden rounded-xl border border-cyan-300/35 bg-[#0a1220] shadow-[0_0_22px_rgba(34,211,238,.18)] transition group-hover:shadow-[0_0_28px_rgba(34,211,238,.35)]">
+            <img src="/logo.jpg" alt="CyberAware UZ" className="h-full w-full object-cover" />
           </span>
           <span className="leading-tight">
             <span className="block text-[15px] font-extrabold tracking-tight text-white">

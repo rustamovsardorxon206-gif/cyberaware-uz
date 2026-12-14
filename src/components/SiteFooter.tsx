@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldCheck, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 
 export function SiteFooter() {
   return (
@@ -7,8 +7,8 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr] lg:px-8">
         <div>
           <Link href="/" className="inline-flex items-center gap-2 text-white">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-300/10 text-cyan-300">
-              <ShieldCheck className="h-5 w-5" />
+            <span className="flex h-9 w-9 overflow-hidden rounded-xl border border-cyan-300/30 bg-[#0a1220]">
+              <img src="/logo.jpg" alt="CyberAware UZ" className="h-full w-full object-cover" />
             </span>
             <span className="font-extrabold">
               CyberAware<span className="text-cyan-300">.</span>

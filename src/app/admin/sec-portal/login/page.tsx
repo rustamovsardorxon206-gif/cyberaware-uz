@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
 
 export default function HiddenAdminLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -50,8 +51,8 @@ export default function HiddenAdminLoginPage() {
             clipPath: "polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%)",
           }}
         />
-        <div className="-mt-11 flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-500/15 text-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.35)]">
-          <ShieldCheck className="h-6 w-6" />
+        <div className="-mt-11 flex h-14 w-14 overflow-hidden rounded-2xl border border-cyan-400/40 bg-[#0a1220] shadow-[0_0_25px_rgba(34,211,238,0.35)]">
+          <img src="/logo.jpg" alt="CyberAware UZ" className="h-full w-full object-cover" />
         </div>
       </div>
 
@@ -87,14 +88,23 @@ export default function HiddenAdminLoginPage() {
 
             <div className="relative flex items-center">
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 required
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Parolni kiriting"
-                className="glass-pill-input pr-14"
+                className="glass-pill-input pr-24"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Parolni yashirish" : "Parolni ko‘rish"}
+                className="absolute flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition hover:text-cyan-300"
+                style={{ right: "3.15rem" }}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
               <button
                 type="submit"
                 disabled={loading}
@@ -110,8 +120,8 @@ export default function HiddenAdminLoginPage() {
 
       {/* Bottom Security Badge */}
       <div className="mt-5 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-2.5 backdrop-blur-md">
-        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
-          <ShieldCheck className="h-4 w-4" />
+        <div className="flex h-9 w-9 overflow-hidden rounded-xl border border-cyan-400/30 bg-[#0a1220]">
+          <img src="/logo.jpg" alt="CyberAware UZ" className="h-full w-full object-cover" />
         </div>
         <div className="text-left">
           <div className="text-xs font-semibold text-white">CyberLearn P25 Portal</div>

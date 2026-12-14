@@ -88,6 +88,7 @@ export default function ProctoredSimulatorPage() {
   const [isOffline, setIsOffline] = useState(false);
   const [blurScreen, setBlurScreen] = useState(false);
   const [cameraStatus, setCameraStatus] = useState<"idle" | "active" | "denied">("idle");
+  const [cameraExpanded, setCameraExpanded] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
   const previewVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -998,34 +999,57 @@ export default function ProctoredSimulatorPage() {
       </main>
 
       {examStarted && attempt.status === "IN_PROGRESS" && (
-        <div className="fixed bottom-4 left-4 z-40 overflow-hidden rounded-2xl border border-cyan-400/35 bg-[#071326]/95 shadow-2xl backdrop-blur-xl">
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-1.5 text-[10px] font-bold">
-            <span className="flex items-center gap-1.5 text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              {cameraStatus === "active" ? "Kamera nazorati faol" : "Kamera o‘chiq"}
-            </span>
-            {cameraStatus !== "active" && (
+        <div
+          className={`fixed bottom-3 left-3 z-40 overflow-hidden border border-cyan-400/40 bg-[#071326]/90 shadow-xl backdrop-blur-xl transition-all duration-200 ${
+            cameraExpanded ? "rounded-2xl w-32 sm:w-36" : "rounded-full"
+          }`}
+        >
+          {cameraExpanded && (
+            <div className="flex items-center justify-between gap-1.5 border-b border-white/10 px-2.5 py-1 text-[10px] font-bold">
+              <span className="flex items-center gap-1 text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                {cameraStatus === "active" ? "Kamera faol" : "O‘chiq"}
+              </span>
               <button
                 type="button"
-                onClick={requestCameraPermission}
-                className="text-cyan-300 underline"
+                onClick={() => setCameraExpanded(false)}
+                className="text-[10px] text-slate-400 hover:text-white"
+                aria-label="Kichraytirish"
               >
-                Yoqish
+                ✕
               </button>
-            )}
-          </div>
-          {cameraStatus === "active" ? (
-            <video
-              ref={examVideoRef}
-              muted
-              playsInline
-              autoPlay
-              className="h-24 w-36 object-cover bg-black"
-            />
-          ) : (
-            <div className="flex h-16 w-36 items-center justify-center text-[10px] text-slate-400">
-              <VideoOff className="mr-1 h-3.5 w-3.5" /> Ruxsat yo‘q
             </div>
+          )}
+
+          {cameraStatus === "active" ? (
+            <button
+              type="button"
+              onClick={() => setCameraExpanded((v) => !v)}
+              title={cameraExpanded ? "Kichraytirish" : "Kamera faol — kattalashtirish"}
+              className="relative block"
+            >
+              <video
+                ref={examVideoRef}
+                muted
+                playsInline
+                autoPlay
+                className={`object-cover bg-black transition-all duration-200 ${
+                  cameraExpanded ? "h-20 w-32 sm:h-24 sm:w-36" : "h-11 w-11 sm:h-12 sm:w-12 rounded-full"
+                }`}
+              />
+              {!cameraExpanded && (
+                <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full border border-[#071326] bg-emerald-400 animate-pulse" />
+              )}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={requestCameraPermission}
+              className="flex h-10 items-center gap-1.5 px-3 text-[10px] font-semibold text-cyan-300"
+            >
+              <VideoOff className="h-3.5 w-3.5" />
+              <span>Yoqish</span>
+            </button>
           )}
         </div>
       )}

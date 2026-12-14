@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ShieldCheck, ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Eye, EyeOff } from "lucide-react";
 
 export default function EmployeeLoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -106,8 +108,8 @@ export default function EmployeeLoginPage() {
             clipPath: "polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%)",
           }}
         />
-        <div className="-mt-11 flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-500/15 text-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.35)]">
-          <ShieldCheck className="h-6 w-6" />
+        <div className="-mt-11 flex h-14 w-14 overflow-hidden rounded-2xl border border-cyan-400/40 bg-[#0a1220] shadow-[0_0_25px_rgba(34,211,238,0.35)]">
+          <img src="/logo.jpg" alt="CyberAware UZ" className="h-full w-full object-cover" />
         </div>
       </div>
 
@@ -161,14 +163,23 @@ export default function EmployeeLoginPage() {
 
               <div className="relative flex items-center">
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Parolingiz"
-                  className="glass-pill-input pr-14"
+                  className="glass-pill-input pr-24"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Parolni yashirish" : "Parolni ko‘rish"}
+                  className="absolute right-13 flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition hover:text-cyan-300"
+                  style={{ right: "3.15rem" }}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
                 <button
                   type="submit"
                   disabled={loading}
@@ -227,15 +238,25 @@ export default function EmployeeLoginPage() {
                     placeholder="6 xonali kod (123456)"
                     className="glass-pill-input text-center tracking-widest"
                   />
-                  <input
-                    type="password"
-                    minLength={8}
-                    required
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Yangi parol (kamida 8 belgi)"
-                    className="glass-pill-input"
-                  />
+                  <div className="relative flex items-center">
+                    <input
+                      type={showNewPassword ? "text" : "password"}
+                      minLength={8}
+                      required
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Yangi parol (kamida 8 belgi)"
+                      className="glass-pill-input pr-12"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((v) => !v)}
+                      aria-label={showNewPassword ? "Parolni yashirish" : "Parolni ko‘rish"}
+                      className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:text-cyan-300"
+                    >
+                      {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                   <button type="submit" disabled={loading} className="cyber-btn-primary w-full rounded-full py-3">
                     {loading ? "Saqlanmoqda..." : "Parolni yangilash"}
                   </button>
