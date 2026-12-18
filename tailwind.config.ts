@@ -10,7 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Semantic Design Tokens (switch automatically between Light & Dark)
+        // Semantic Design Tokens (Moonlight Navy + Electric Cobalt Blue)
         canvas: "rgb(var(--background) / <alpha-value>)",
         surface: "rgb(var(--surface) / <alpha-value>)",
         "surface-2": "rgb(var(--surface-secondary) / <alpha-value>)",
@@ -20,29 +20,33 @@ const config: Config = {
         accent: "rgb(var(--accent) / <alpha-value>)",
         "accent-strong": "rgb(var(--accent-strong) / <alpha-value>)",
 
-        // "Гроза" (Storm) 7-shade Cybersecurity Palette
+        // Moonlight Midnight Navy + Electric Cobalt Spectrum
         storm: {
-          950: "#12141F",
-          900: "#232739",
-          800: "#383E5C",
-          700: "#4F5580",
-          500: "#7B81A8",
-          300: "#AFB4CE",
-          100: "#E4E6F0",
+          950: "#0A1024",
+          900: "#1A2751",
+          800: "#344879",
+          700: "#0B4394",
+          600: "#0066E6",
+          500: "#4B93F2",
+          400: "#7185A8",
+          300: "#B7C4D9",
+          200: "#BFE0FD",
+          100: "#F2F4F8",
+          50: "#E3F2FD",
         },
 
         // Backward-compatible cyber tokens
         cyber: {
-          bg: "#12141F",
-          surface: "#232739",
-          border: "#383E5C",
-          cyan: "#22D3EE",
-          cyanDark: "#0891B2",
-          violet: "#4F5580",
+          bg: "#0A1024",
+          surface: "#1A2751",
+          border: "#344879",
+          cyan: "#4B93F2",
+          cyanDark: "#0066E6",
+          violet: "#0B4394",
           success: "#22C55E",
           warning: "#F59E0B",
           danger: "#EF4444",
-          muted: "#7B81A8",
+          muted: "#7185A8",
         },
       },
       fontFamily: {
