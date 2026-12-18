@@ -1,29 +1,33 @@
-name: CI Tests
+name: P25 CI — Test & Typecheck
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ main ]
   pull_request:
-    branches: [ "main" ]
-
-permissions:
-  contents: read
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
-  test:
+  test-and-check:
     runs-on: ubuntu-latest
     steps:
-      - name: Kodni yuklash
+      - name: Kodni yuklab olish
         uses: actions/checkout@v4
 
-      - name: Node.js o'rnatish
+      - name: Node.js 20 o'rnatish
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
+          cache: npm
 
       - name: Kutubxonalarni o'rnatish
         run: npm ci
 
-      - name: Testlarni ishga tushirish
-        run: npm test
+      - name: Prisma Client yaratish
+        run: npx prisma generate
+
+      - name: Avtomatik testlarni ishga tushirish
+        run: node --test tests/p25-rules.test.mjs
+
+      - name: TypeScript tekshiruvi
+        run: npx tsc --noEmit
