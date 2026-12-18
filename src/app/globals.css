@@ -3,110 +3,269 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   CyberAware UZ v10 — Cobalt & Moonlight Navy Semantic Design Tokens
-   Moonlight Navy: #0A1024 · #1A2751 · #344879 · #7185A8 · #B7C4D9 · #F2F4F8
-   Electric Cobalt: #0B4394 · #0066E6 · #4B93F2 · #7EB8FA · #BFE0FD · #E3F2FD
+   CyberAware UZ v12 — Centralized WCAG AA+ Semantic Design Token System
+   Light Mode: Crisp Lab (>= 4.5:1) · Dark Mode: Sophisticated Deep Navy
    ========================================================================== */
 
 :root {
   color-scheme: light;
-  --background: 242 244 248;        /* #F2F4F8 crisp ice-mist canvas */
-  --surface: 255 255 255;           /* #FFFFFF clean card surface */
-  --surface-secondary: 227 242 253; /* #E3F2FD airy cobalt-ice band */
-  --foreground: 10 16 36;           /* #0A1024 deepest midnight ink */
-  --muted-foreground: 52 72 121;    /* #344879 high-contrast steel-navy */
-  --border: 183 196 217;            /* #B7C4D9 cool silver-blue border */
-  --accent: 0 102 230;              /* #0066E6 vibrant electric cobalt */
-  --accent-strong: 11 67 148;       /* #0B4394 deep cobalt hover */
+
+  /* Surfaces (Light - Crisp Lab) */
+  --bg-canvas: #f4f7fb;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f8fafd;
+  --bg-surface-hover: #edf2f9;
+  --bg-inset: #e8eef6;
+
+  /* Text (WCAG AA+ on white/canvas) */
+  --text-primary: #0b1222;
+  --text-secondary: #3b4a62;
+  --text-muted: #55657d;
+  --text-inverse: #f8fafc;
+
+  /* Borders */
+  --border-subtle: #dde5f0;
+  --border-default: #c6d2e3;
+  --border-strong: #94a7c2;
+
+  /* Brand Accents (Darker in Light Mode for contrast) */
+  --accent-cyan: #0e7490;          /* Text/Icon: 5.3:1 on white */
+  --accent-cyan-solid: #0891b2;    /* Buttons/Fills */
+  --accent-cyan-soft: rgba(8, 145, 178, 0.1);
+  --accent-blue: #1d4ed8;          /* Primary CTA */
+  --accent-blue-hover: #1e40af;
+  --accent-purple: #6d28d9;        /* Subtle highlight */
+  --accent-purple-soft: rgba(109, 40, 217, 0.08);
+
+  /* Semantic Status (Simulator & Analytics) */
+  --status-safe: #047857;
+  --status-safe-bg: #ecfdf5;
+  --status-warn: #b45309;
+  --status-warn-bg: #fffbeb;
+  --status-danger: #be123c;
+  --status-danger-bg: #fff1f2;
+
+  /* Selective Glass & Elevation */
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --shadow-sm: 0 1px 2px rgba(11, 18, 34, 0.06);
+  --shadow-md: 0 8px 24px -6px rgba(11, 18, 34, 0.1);
+  --glow-accent: 0 0 0 1px rgba(8, 145, 178, 0.25);
+
+  /* Typography & Motion */
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --ease-cyber: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
 }
 
 .dark {
   color-scheme: dark;
-  --background: 10 16 36;           /* #0A1024 midnight navy background */
-  --surface: 26 39 81;              /* #1A2751 royal midnight surface */
-  --surface-secondary: 52 72 121;   /* #344879 elevated navy surface */
-  --foreground: 242 244 248;        /* #F2F4F8 crisp ice-mist ink */
-  --muted-foreground: 183 196 217;  /* #B7C4D9 soft moonlight silver */
-  --border: 52 72 121;              /* #344879 steel-navy border */
-  --accent: 75 147 242;             /* #4B93F2 luminous electric cobalt */
-  --accent-strong: 126 184 250;     /* #7EB8FA glowing sky highlight */
+
+  /* Surfaces (Sophisticated Deep Navy) */
+  --bg-canvas: #050a14;
+  --bg-surface: #0b1324;
+  --bg-surface-elevated: #101b33;
+  --bg-surface-hover: #162442;
+  --bg-inset: #070d1a;
+
+  /* Text */
+  --text-primary: #f1f5f9;
+  --text-secondary: #a8b6cc;
+  --text-muted: #8496b0;
+  --text-inverse: #050a14;
+
+  /* Borders */
+  --border-subtle: rgba(148, 163, 184, 0.12);
+  --border-default: rgba(148, 163, 184, 0.2);
+  --border-strong: rgba(56, 189, 248, 0.35);
+
+  /* Brand Accents */
+  --accent-cyan: #22d3ee;
+  --accent-cyan-solid: #06b6d4;
+  --accent-cyan-soft: rgba(34, 211, 238, 0.12);
+  --accent-blue: #3b82f6;
+  --accent-blue-hover: #2563eb;
+  --accent-purple: #a78bfa;
+  --accent-purple-soft: rgba(167, 139, 250, 0.12);
+
+  /* Semantic Status */
+  --status-safe: #34d399;
+  --status-safe-bg: rgba(16, 185, 129, 0.12);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(245, 158, 11, 0.12);
+  --status-danger: #fb7185;
+  --status-danger-bg: rgba(244, 63, 94, 0.14);
+
+  /* Selective Glass & Elevation */
+  --glass-bg: rgba(11, 19, 36, 0.72);
+  --glass-border: rgba(56, 189, 248, 0.16);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 14px 36px -8px rgba(0, 0, 0, 0.55);
+  --glow-accent: 0 0 20px -4px rgba(34, 211, 238, 0.25);
 }
 
 @layer base {
   html {
-    background-color: rgb(var(--background));
-    color: rgb(var(--foreground));
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
   }
 
   body {
-    background-color: rgb(var(--background));
-    color: rgb(var(--foreground));
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     @apply antialiased transition-colors duration-200;
-  }
-
-  body {
-    background-image:
-      radial-gradient(circle at 12% 8%, rgba(0, 102, 230, 0.08), transparent 42%),
-      radial-gradient(circle at 88% 85%, rgba(75, 147, 242, 0.1), transparent 44%);
-    background-attachment: fixed;
   }
 
   .dark body {
     background-image:
-      radial-gradient(circle at 16% 10%, rgba(0, 102, 230, 0.28), transparent 44%),
-      radial-gradient(circle at 84% 82%, rgba(75, 147, 242, 0.18), transparent 45%);
+      radial-gradient(circle at 18% 8%, rgba(59, 130, 246, 0.14), transparent 42%),
+      radial-gradient(circle at 84% 84%, rgba(167, 139, 250, 0.08), transparent 44%);
     background-attachment: fixed;
   }
 }
 
 @layer components {
-  /* Semantic Cobalt-Glass Card */
+  /* Selective Glass (ONLY for Navbar, Floating HUD, Modal, Hero 3D overlay) */
+  .cyber-glass {
+    background-color: var(--glass-bg);
+    border-color: var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Clean Solid Surface Card (NO unnecessary backdrop-blur) */
   .cyber-card {
-    @apply rounded-[24px] border border-line/85 bg-surface text-ink shadow-sm transition-all duration-300 dark:border-storm-800/85 dark:bg-storm-900/90 dark:backdrop-blur-2xl;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--dur-base) var(--ease-cyber),
+      box-shadow var(--dur-base) var(--ease-cyber),
+      transform var(--dur-base) var(--ease-cyber);
   }
 
   .cyber-card:hover {
-    @apply border-[#0066E6]/45 shadow-md dark:border-[#4B93F2]/60;
-  }
-
-  .dark .cyber-card {
-    background: linear-gradient(145deg, rgba(11, 67, 148, 0.36) 0%, rgba(26, 39, 81, 0.92) 55%, rgba(10, 16, 36, 0.96) 100%);
-    box-shadow:
-      inset 0 1px 1px rgba(191, 224, 253, 0.22),
-      0 14px 36px rgba(4, 8, 20, 0.65);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
   }
 
   .cyber-input {
-    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 outline-none transition focus:border-[#0066E6] focus:ring-2 focus:ring-[#0066E6]/20 dark:border-storm-800 dark:bg-storm-950/90 dark:text-storm-100 dark:focus:border-[#4B93F2];
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-inset);
+    color: var(--text-primary);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    outline: none;
+    transition: border-color var(--dur-fast) var(--ease-cyber);
   }
 
+  .cyber-input:focus {
+    border-color: var(--accent-cyan-solid);
+    box-shadow: var(--glow-accent);
+  }
+
+  /* Clean Primary CTA: --accent-blue + crisp 1px top highlight (no neon gradients) */
   .cyber-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0066E6] to-[#0B4394] px-5 py-2.5 text-sm font-bold text-white shadow-[0_6px_20px_rgba(0,102,230,0.28)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:from-[#4B93F2] dark:to-[#0066E6] dark:text-white dark:shadow-[0_0_24px_rgba(75,147,242,0.35)];
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border-radius: var(--radius-md);
+    background-color: var(--accent-blue);
+    color: #ffffff;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), var(--shadow-sm);
+    transition: background-color var(--dur-fast) var(--ease-cyber),
+      transform var(--dur-fast) var(--ease-cyber);
+  }
+
+  .cyber-btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-blue-hover);
+    transform: translateY(-1px);
+  }
+
+  .cyber-btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .cyber-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-[#0066E6]/50 hover:bg-surface-2 dark:border-storm-800 dark:bg-storm-900/85 dark:text-storm-100 dark:hover:border-[#4B93F2]/60 dark:hover:bg-storm-800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color var(--dur-fast) var(--ease-cyber),
+      border-color var(--dur-fast) var(--ease-cyber);
+  }
+
+  .cyber-btn-secondary:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--border-strong);
   }
 
   .glass-pill-input {
-    @apply w-full rounded-full border border-line bg-surface px-5 py-3.5 text-sm text-ink placeholder:text-ink-muted outline-none transition focus:border-[#0066E6] focus:ring-2 focus:ring-[#0066E6]/20 dark:border-storm-800 dark:bg-storm-900/85 dark:text-storm-100 dark:placeholder:text-storm-300/70 dark:focus:border-[#4B93F2];
+    width: 100%;
+    border-radius: 9999px;
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    padding: 0.85rem 1.25rem;
+    font-size: 0.875rem;
+    outline: none;
   }
 
   .neon-icon-box {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#BFE0FD] bg-[#E3F2FD] text-[#0066E6] transition-all duration-200 dark:border-[#4B93F2]/35 dark:bg-[#0B4394]/45 dark:text-[#7EB8FA];
+    display: flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--accent-cyan-soft);
+    color: var(--accent-cyan);
   }
 
   .neon-icon-box-active {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#0066E6] bg-[#0066E6] text-white shadow-md transition-all duration-200 dark:border-[#7EB8FA] dark:bg-[#0066E6] dark:text-white;
+    display: flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    background-color: var(--accent-blue);
+    color: #ffffff;
   }
 }
 
 .dark input:-webkit-autofill,
 .dark input:-webkit-autofill:hover,
 .dark input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #0a1024 inset !important;
-  -webkit-text-fill-color: #f2f4f8 !important;
-  caret-color: #f2f4f8 !important;
+  -webkit-box-shadow: 0 0 0 1000px #070d1a inset !important;
+  -webkit-text-fill-color: #f1f5f9 !important;
+  caret-color: #f1f5f9 !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
@@ -115,22 +274,14 @@
   -webkit-user-select: none;
 }
 
-/* Subtle Cobalt Architectural Grid */
 .cyber-grid {
   background-image:
-    linear-gradient(rgba(0, 102, 230, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 102, 230, 0.09) 1px, transparent 1px);
+    linear-gradient(var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: linear-gradient(to bottom, black, transparent 88%);
 }
 
-.dark .cyber-grid {
-  background-image:
-    linear-gradient(rgba(126, 184, 250, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(126, 184, 250, 0.09) 1px, transparent 1px);
-}
-
-/* Purposeful micro-animations */
 @keyframes cyber-float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-6px); }
@@ -141,9 +292,38 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .cyber-float { animation: cyber-float 5.5s ease-in-out infinite; }
-  .animate-fade-in-up { animation: fade-in-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
-}
+.cyber-float { animation: cyber-float 5.5s var(--ease-cyber) infinite; }
+.animate-fade-in-up { animation: fade-in-up 0.36s var(--ease-cyber) both; }
 
 summary::-webkit-details-marker { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dedicated Print / PDF Stylesheet for Certificates (Always crisp Light mode) */
+@media print {
+  header, footer, nav, .no-print {
+    display: none !important;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #0b1222 !important;
+  }
+  .cert-print-card {
+    background: #ffffff !important;
+    color: #0b1222 !important;
+    border: 2px solid #0b1222 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .cert-print-card * {
+    color: #0b1222 !important;
+  }
+}

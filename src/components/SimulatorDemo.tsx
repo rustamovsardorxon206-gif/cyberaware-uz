@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Flag,
   Mail,
   MessageSquareWarning,
   RotateCcw,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 
 type Category = "ALL" | "PHISHING" | "TELEGRAM" | "SMS" | "SOCIAL";
+type HotspotKey = "sender" | "auth" | "link" | "urgency";
 
 interface ScenarioItem {
   id: string;
@@ -25,12 +27,17 @@ interface ScenarioItem {
   channelLabel: string;
   sender: string;
   senderMeta: string;
+  replyTo?: string;
+  spf: "PASS" | "FAIL" | "NONE";
+  dkim: "PASS" | "FAIL" | "NONE";
   subject: string;
   time: string;
   difficulty: "Oson" | "O‘rta" | "Qiyin";
   verdict: "scam" | "safe";
-  body: string;
+  bodySegments: string[];
+  linkText?: string;
   linkPreview?: string;
+  redFlagHotspots: HotspotKey[];
   hints: string[];
   explanation: string;
 }
@@ -42,19 +49,27 @@ const SCENARIOS: ScenarioItem[] = [
     channelLabel: "Email",
     sender: "Drive Share",
     senderMeta: "notify@drive-share.example",
+    replyTo: "collector99@free-mail.example",
+    spf: "FAIL",
+    dkim: "FAIL",
     subject: "Siz bilan hujjat ulashildi: 'Yangilangan maosh jadvali'",
     time: "Bugun 09:45",
     difficulty: "Qiyin",
     verdict: "scam",
-    body: "Sizga maxfiy hujjat yuborildi.\nFayl: Yangilangan_maosh_jadvali_2026.xlsx\nAgar ocholmasangiz, tizimga qayta kirib tasdiqlang.",
-    linkPreview: "https://drive-auth-check.example/login",
+    bodySegments: [
+      "Sizga maxfiy hujjat yuborildi: Yangilangan_maosh_jadvali_2026.xlsx",
+      "Agar ocholmasangiz, 15 daqiqa ichida korporativ parolingizni qayta tasdiqlang.",
+    ],
+    linkText: "Hujjatni ochish (drive.company.uz/doc)",
+    linkPreview: "https://drive-auth-check.example/login?ref=payroll",
+    redFlagHotspots: ["sender", "auth", "link"],
     hints: [
-      "Nozik mavzu (maosh/moliya) orqali qiziqish uyg‘otilmoqda",
-      "Jo‘natuvchi tashkilotingizning rasmiy domenidan emas",
-      "Havola haqiqiy Google Drive yoki kompaniya domeniga mos kelmaydi",
+      "Jo‘natuvchi va Reply-To manzili tashkilotingiz domeniga mos kelmaydi",
+      "SPF va DKIM autentifikatsiyasi FAIL (tasdiqlanmagan)",
+      "Ko‘rinadigan matn boshqa, haqiqiy havola esa begona domenga olib boradi",
     ],
     explanation:
-      "Bu klassik credential harvesting (parol o‘g‘irlash) usuli. Rasmiy ichki hujjatlar begona `drive-share.example` domenidan kelmaydi.",
+      "Bu klassik credential harvesting (parol o‘g‘irlash) usuli. Rasmiy ichki hujjatlar begona `drive-share.example` domenidan kelmaydi va SPF/DKIM xatosi bilan tushmaydi.",
   },
   {
     id: "safe-1",
@@ -62,18 +77,25 @@ const SCENARIOS: ScenarioItem[] = [
     channelLabel: "Email",
     sender: "IT Xavfsizlik Bo‘limi",
     senderMeta: "security@cyberaware.uz",
+    replyTo: "security@cyberaware.uz",
+    spf: "PASS",
+    dkim: "PASS",
     subject: "Haftalik xavfsizlik byulleteni (parol so‘ralmaydi)",
     time: "Bugun 08:15",
     difficulty: "Oson",
     verdict: "safe",
-    body: "Hurmatli hamkasblar, bu hafta VPN ilovasini 4.2 versiyasiga yangilash tavsiya etiladi. Yangilash faqat ichki IT portal orqali amalga oshiriladi. Ushbu xatda parol kiritish talab qilinmaydi.",
+    bodySegments: [
+      "Hurmatli hamkasblar, bu hafta VPN ilovasini 4.2 versiyasiga yangilash tavsiya etiladi.",
+      "Yangilash faqat ichki IT portal orqali amalga oshiriladi. Ushbu xatda parol kiritish talab qilinmaydi.",
+    ],
+    redFlagHotspots: [],
     hints: [
-      "Jo‘natuvchi rasmiy ichki domendan yozmoqda",
-      "Shoshiltirish yoki qo‘rqitish yo‘q",
+      "Jo‘natuvchi va Reply-To rasmiy ichki domendan (@cyberaware.uz)",
+      "SPF va DKIM: PASS (tasdiqlangan)",
       "Tashqi shubhali havola yoki parol so‘rovi mavjud emas",
     ],
     explanation:
-      "Xabar xavfsiz: rasmiy domen, bosim yo‘q va foydalanuvchidan parol yoki kod kiritish so‘ralmagan.",
+      "Xabar xavfsiz: rasmiy domen, SPF/DKIM PASS, bosim yo‘q va foydalanuvchidan parol yoki kod kiritish so‘ralmagan.",
   },
   {
     id: "scam-2",
@@ -81,11 +103,17 @@ const SCENARIOS: ScenarioItem[] = [
     channelLabel: "Telegram",
     sender: "Rahbariyat (Yangi akkaunt)",
     senderMeta: "@ceo_office_uz_backup",
+    spf: "NONE",
+    dkim: "NONE",
     subject: "Zudlik bilan menga yozing — muhim topshiriq",
     time: "Bugun 07:50",
     difficulty: "Qiyin",
     verdict: "scam",
-    body: "Salom! Men hozir majlisdaman, telefon qila olmayman. Moliya bo‘limi bilan bog‘liq shoshilinch to‘lov bor, hozircha hech kimga aytmay turing. Men yuborgan karta raqamiga 10 daqiqada o‘tkazma qiling.",
+    bodySegments: [
+      "Salom! Men hozir majlisdaman, telefon qila olmayman.",
+      "Moliya bo‘limi bilan bog‘liq shoshilinch to‘lov bor, hozircha hech kimga aytmay turing. Men yuborgan karta raqamiga 10 daqiqada o‘tkazma qiling.",
+    ],
+    redFlagHotspots: ["sender", "urgency"],
     hints: [
       "Rahbar nomidan yangi/zaxira username ochilgan",
       "‘Hech kimga aytmang’ va ‘10 daqiqada’ kabi psixologik bosim bor",
@@ -100,16 +128,23 @@ const SCENARIOS: ScenarioItem[] = [
     channelLabel: "SMS",
     sender: "PostExpress-UZ",
     senderMeta: "+998 90 000 11 22",
+    spf: "NONE",
+    dkim: "NONE",
     subject: "Posilka yetkazilmadi — manzilni tasdiqlang",
     time: "Kecha 19:20",
     difficulty: "O‘rta",
     verdict: "scam",
-    body: "Sizning nomingizga kelgan posilka manzil xatosi tufayli omborda qoldi. 24 soat ichida 12 500 so‘m qayta rasmiylashtirish to‘lovini kiriting, aks holda qaytariladi.",
+    bodySegments: [
+      "Sizning nomingizga kelgan posilka manzil xatosi tufayli omborda qoldi.",
+      "24 soat ichida 12 500 so‘m qayta rasmiylashtirish to‘lovini kiriting, aks holda qaytariladi.",
+    ],
+    linkText: "uzpost.uz/track",
     linkPreview: "https://uzpost-tracking-pay.example/card",
+    redFlagHotspots: ["sender", "link", "urgency"],
     hints: [
       "Noma’lum mobil raqamdan yuborilgan",
       "Kichik summa (12 500 so‘m) bahonasida karta ma’lumotlarini kiritishga undayapti",
-      "Rasmiy pochta domeni ishlatilmagan",
+      "Yashirin havola rasmiy pochta domeniga tegishli emas",
     ],
     explanation:
       "Smishing (SMS phishing). Firibgarlar kichik to‘lov bahonasida plastik karta raqami va SMS-kodni qo‘lga kiritishga urinadi.",
@@ -120,11 +155,18 @@ const SCENARIOS: ScenarioItem[] = [
     channelLabel: "Email",
     sender: "HR Bo‘limi",
     senderMeta: "hr@cyberaware.uz",
+    replyTo: "hr@cyberaware.uz",
+    spf: "PASS",
+    dkim: "PASS",
     subject: "Ertaga soat 11:00 da yangi xodimlar uchun tanishuv uchrashuvi",
     time: "Kecha 16:40",
     difficulty: "Oson",
     verdict: "safe",
-    body: "Assalomu alaykum! Ertaga 3-qavat majlislar xonasida tanishuv uchrashuvi bo‘lib o‘tadi. Ishtirokingizni ichki taqvimda tasdiqlashingiz mumkin.",
+    bodySegments: [
+      "Assalomu alaykum! Ertaga 3-qavat majlislar xonasida tanishuv uchrashuvi bo‘lib o‘tadi.",
+      "Ishtirokingizni ichki taqvimda tasdiqlashingiz mumkin.",
+    ],
+    redFlagHotspots: [],
     hints: [
       "Oddiy ish jarayoni, shoshilinch talab yo‘q",
       "Parol, OTP kod yoki bank ma’lumotlari so‘ralmagan",
@@ -138,91 +180,45 @@ const SCENARIOS: ScenarioItem[] = [
     channelLabel: "Email",
     sender: "PayPal Security",
     senderMeta: "no-reply@paypa1-alert.example",
+    replyTo: "verify@paypa1-alert.example",
+    spf: "FAIL",
+    dkim: "FAIL",
     subject: "Hisobingizda shubhali kirish aniqlandi",
     time: "Kecha 14:10",
     difficulty: "O‘rta",
     verdict: "scam",
-    body: "Hisobingizga noma’lum qurilmadan kirishga urinish bo‘ldi. Agar bu siz bo‘lmasangiz, 30 daqiqa ichida hisobingizni tasdiqlang, aks holda mablag‘ingiz muzlatiladi.",
+    bodySegments: [
+      "Hisobingizga noma’lum qurilmadan kirishga urinish bo‘ldi.",
+      "Agar bu siz bo‘lmasangiz, 30 daqiqa ichida hisobingizni tasdiqlang, aks holda mablag‘ingiz muzlatiladi.",
+    ],
+    linkText: "Hisobni himoyalash (paypal.com/verify)",
     linkPreview: "https://paypa1-verify-secure.example/auth",
+    redFlagHotspots: ["sender", "auth", "link", "urgency"],
     hints: [
       "Typosquatting: `paypal` o‘rniga `paypa1` (1 raqami) ishlatilgan",
-      "‘Mablag‘ muzlatiladi’ degan tahdid bilan shoshiltiryapti",
+      "SPF/DKIM FAIL va ‘mablag‘ muzlatiladi’ degan tahdid mavjud",
     ],
     explanation:
       "Domen nomidagi harfni raqamga almashtirish (`l` -> `1`) — eng ko‘p uchraydigan phishing nayranglaridan biri.",
   },
-  {
-    id: "scam-5",
-    category: "TELEGRAM",
-    channelLabel: "Telegram",
-    sender: "CyberBonus Bot",
-    senderMeta: "@uz_bank_sovga_bot",
-    subject: "Davlat dasturi bo‘yicha 1 500 000 so‘m yutuq!",
-    time: "2 kun oldin",
-    difficulty: "Oson",
-    verdict: "scam",
-    body: "Tabriklaymiz! Sizning raqamingizga 1 500 000 so‘m keshbek ajratildi. Pulni olish uchun karta raqamingizni va telefonga kelgan 6 xonali tasdiqlash kodini kiriting.",
-    hints: [
-      "Hech qanday rasmiy tashkilot Telegram bot orqali sovrin tarqatmaydi",
-      "Karta raqami va 6 xonali SMS OTP kod so‘ralmoqda",
-    ],
-    explanation:
-      "OTP kodni hech qachon hech kimga bermaslik kerak — bu kod pul yechib olishni tasdiqlaydi, tushirishni emas.",
-  },
-  {
-    id: "safe-3",
-    category: "SOCIAL",
-    channelLabel: "Email",
-    sender: "Loyiha menejeri",
-    senderMeta: "pm@cyberaware.uz",
-    subject: "Sprint demo vaqti 15:00 ga ko‘chirildi",
-    time: "2 kun oldin",
-    difficulty: "Oson",
-    verdict: "safe",
-    body: "Salom jamoa, bugungi sprint demo uchrashuvi 14:00 dan 15:00 ga ko‘chirildi. Savollar bo‘lsa ichki chatda yozing.",
-    hints: [
-      "Kontekst aniq va odatiy ish jarayoniga mos",
-      "Tashqi havola yoki fayl yuklash talabi yo‘q",
-    ],
-    explanation:
-      "Xavfsiz xabar. Kontekst to‘g‘ri va hech qanday manipulyatsiya belgilari yo‘q.",
-  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "ALL", label: "Barchasi (8)" },
+  { id: "ALL", label: "Barchasi (6)" },
   { id: "PHISHING", label: "Phishing Email" },
   { id: "TELEGRAM", label: "Telegram Scams" },
   { id: "SMS", label: "SMS Fraud" },
   { id: "SOCIAL", label: "Social Engineering" },
 ];
 
-function channelBadgeClass(channel: string) {
-  if (channel === "Telegram") {
-    return "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-400/30 dark:bg-sky-400/15 dark:text-sky-200";
-  }
-  if (channel === "SMS") {
-    return "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-200";
-  }
-  return "border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-400/30 dark:bg-indigo-400/15 dark:text-indigo-200";
-}
-
-function difficultyBadgeClass(diff: ScenarioItem["difficulty"]) {
-  if (diff === "Qiyin") {
-    return "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-400/30 dark:bg-rose-400/15 dark:text-rose-200";
-  }
-  if (diff === "O‘rta") {
-    return "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-200";
-  }
-  return "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-400/15 dark:text-emerald-200";
-}
-
 export function SimulatorDemo() {
   const [category, setCategory] = useState<Category>("ALL");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string>(SCENARIOS[0].id);
   const [answers, setAnswers] = useState<Record<string, "scam" | "safe">>({});
-  const [showHints, setShowHints] = useState(true);
+  const [flagged, setFlagged] = useState<Record<string, HotspotKey[]>>({});
+  const [hoveredLink, setHoveredLink] = useState(false);
+  const [showHints, setShowHints] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -242,6 +238,7 @@ export function SimulatorDemo() {
 
   const userChoice = answers[active.id] || null;
   const isCorrect = userChoice !== null && userChoice === active.verdict;
+  const activeFlags = flagged[active.id] || [];
 
   const answeredCount = Object.keys(answers).length;
   const correctCount = Object.entries(answers).filter(([id, ans]) => {
@@ -250,52 +247,63 @@ export function SimulatorDemo() {
   }).length;
   const scorePoints = correctCount * 100;
 
+  function toggleHotspot(spot: HotspotKey) {
+    setFlagged((prev) => {
+      const curr = prev[active.id] || [];
+      const exists = curr.includes(spot);
+      return {
+        ...prev,
+        [active.id]: exists ? curr.filter((x) => x !== spot) : [...curr, spot],
+      };
+    });
+  }
+
   function choose(ans: "scam" | "safe") {
     setAnswers((prev) => ({ ...prev, [active.id]: ans }));
   }
 
   function resetAll() {
     setAnswers({});
+    setFlagged({});
     setCategory("ALL");
     setQuery("");
     setSelectedId(SCENARIOS[0].id);
   }
 
   function channelIcon(cat: ScenarioItem["category"]) {
-    if (cat === "TELEGRAM")
-      return <MessageSquareWarning className="h-3.5 w-3.5 text-sky-600 dark:text-cyan-300" />;
-    if (cat === "SMS")
-      return <Smartphone className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />;
-    if (cat === "SOCIAL")
-      return <UserCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />;
-    return <Mail className="h-3.5 w-3.5 text-indigo-600 dark:text-sky-300" />;
+    if (cat === "TELEGRAM") return <MessageSquareWarning className="h-3.5 w-3.5 text-cyber-cyan" />;
+    if (cat === "SMS") return <Smartphone className="h-3.5 w-3.5 text-status-warn" />;
+    if (cat === "SOCIAL") return <UserCheck className="h-3.5 w-3.5 text-status-safe" />;
+    return <Mail className="h-3.5 w-3.5 text-cyber-blue" />;
   }
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-lg transition-colors dark:border-storm-700/75 dark:bg-storm-900 dark:shadow-[0_20px_70px_rgba(6,8,16,0.55)]">
+    <div className="cyber-card overflow-hidden">
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/80 bg-surface-2/45 px-5 py-4 dark:border-storm-700/60 dark:bg-storm-950/60">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle bg-surface-elevated px-5 py-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-cyan-400/15 dark:text-cyan-300">
+          <span className="neon-icon-box">
             <ShieldAlert className="h-4 w-4" />
           </span>
           <div>
-            <p className="text-sm font-extrabold text-ink">Detect Scam Lab — Inbox Simulator</p>
+            <p className="text-sm font-extrabold text-ink-primary">
+              Detect Scam Lab — Real Inbox Simulator
+            </p>
             <p className="text-xs text-ink-muted">
-              Haqiqiy havolalar ochilmaydi. Xabarni tahlil qilib, OK (Xavfsiz) yoki Not OK (Firibgarlik) ni tanlang.
+              Shubhali qismlarni (Red-Flag Hotspots) bosib belgilang, havola ustiga olib boring va qaror bering.
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800 dark:border-cyan-400/30 dark:bg-cyan-400/10 dark:text-cyan-200">
-            {scorePoints} ball · {correctCount}/{answeredCount || SCENARIOS.length}
+          <span className="rounded-full border border-line bg-surface px-3 py-1 font-mono text-xs font-bold tabular-nums text-cyber-cyan">
+            {scorePoints} pts · {correctCount}/{answeredCount || SCENARIOS.length}
           </span>
           {answeredCount > 0 && (
             <button
               type="button"
               onClick={resetAll}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink transition hover:bg-surface-2 dark:border-storm-700 dark:bg-storm-800 dark:text-storm-100"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink-primary transition hover:bg-surface-hover"
             >
               <RotateCcw className="h-3 w-3" /> Qayta
             </button>
@@ -304,17 +312,17 @@ export function SimulatorDemo() {
       </div>
 
       {/* Filter & Search Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/80 bg-canvas/70 px-5 py-3 dark:border-storm-700/60 dark:bg-storm-950/40">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle bg-surface-inset px-5 py-3">
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
               type="button"
               onClick={() => setCategory(c.id)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+              className={`min-h-[36px] rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                 category === c.id
-                  ? "bg-sky-600 text-white shadow-sm dark:bg-cyan-300 dark:text-storm-950"
-                  : "border border-line bg-surface text-ink-muted hover:border-sky-400/50 hover:text-ink dark:border-storm-700/70 dark:bg-storm-900 dark:text-storm-300 dark:hover:bg-storm-800"
+                  ? "bg-cyber-blue text-white shadow-sm"
+                  : "border border-line bg-surface text-ink-secondary hover:bg-surface-hover hover:text-ink-primary"
               }`}
             >
               {c.label}
@@ -329,15 +337,15 @@ export function SimulatorDemo() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Mavzu yoki jo‘natuvchi..."
-            className="w-full rounded-xl border border-line bg-surface py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-sky-500 focus:outline-none dark:border-storm-700 dark:bg-storm-950 dark:text-storm-100 dark:focus:border-cyan-400"
+            className="w-full rounded-xl border border-line bg-surface py-1.5 pl-8 pr-3 text-xs text-ink-primary placeholder:text-ink-muted focus:border-cyber-cyanSolid focus:outline-none"
           />
         </div>
       </div>
 
-      {/* Split View: Inbox List + Message Inspector */}
-      <div className="grid gap-0 lg:grid-cols-[0.95fr_1.15fr]">
+      {/* Split View */}
+      <div className="grid gap-0 lg:grid-cols-[0.9fr_1.2fr]">
         {/* Left List */}
-        <div className="max-h-[560px] divide-y divide-line/60 overflow-y-auto border-b border-line/80 bg-canvas/50 lg:border-b-0 lg:border-r dark:divide-storm-700/50 dark:border-storm-700/60 dark:bg-storm-950/55">
+        <div className="max-h-[580px] divide-y divide-line-subtle overflow-y-auto border-b border-line-subtle bg-surface-inset lg:border-b-0 lg:border-r">
           {filtered.length === 0 ? (
             <div className="p-6 text-center text-xs text-ink-muted">
               Qidiruv bo‘yicha xabar topilmadi.
@@ -351,49 +359,42 @@ export function SimulatorDemo() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setSelectedId(item.id)}
+                  onClick={() => {
+                    setSelectedId(item.id);
+                    setHoveredLink(false);
+                  }}
                   className={`flex w-full items-start gap-3 px-4 py-3.5 text-left transition ${
                     isActive
-                      ? "border-l-[3px] border-l-sky-600 bg-sky-50/90 dark:border-l-cyan-300 dark:bg-storm-800/80"
-                      : "hover:bg-surface-2/50 dark:hover:bg-storm-900/70"
+                      ? "border-l-[3px] border-l-cyber-cyan bg-surface-hover"
+                      : "hover:bg-surface-hover/60"
                   }`}
                 >
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface dark:border-storm-700 dark:bg-storm-900">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line-subtle bg-surface">
                     {channelIcon(item.category)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-extrabold text-ink">
+                      <span className="truncate text-xs font-extrabold text-ink-primary">
                         {item.subject}
                       </span>
-                      <span className="shrink-0 text-[10px] font-medium text-ink-muted">
+                      <span className="shrink-0 font-mono text-[10px] text-ink-muted">
                         {item.time}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate text-[11px] text-ink-muted">
+                    <p className="mt-0.5 truncate font-mono text-[11px] text-ink-secondary">
                       {item.sender} · {item.senderMeta}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold ${channelBadgeClass(
-                          item.channelLabel
-                        )}`}
-                      >
+                      <span className="rounded-md bg-cyber-cyanSoft px-2 py-0.5 text-[10px] font-bold text-cyber-cyan">
                         {item.channelLabel}
                       </span>
-                      <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold ${difficultyBadgeClass(
-                          item.difficulty
-                        )}`}
-                      >
+                      <span className="rounded-md bg-cyber-purpleSoft px-2 py-0.5 text-[10px] font-bold text-cyber-purple">
                         {item.difficulty}
                       </span>
                       {chosen && (
                         <span
                           className={`text-[10px] font-extrabold ${
-                            ok
-                              ? "text-emerald-700 dark:text-emerald-300"
-                              : "text-rose-700 dark:text-rose-300"
+                            ok ? "text-status-safe" : "text-status-danger"
                           }`}
                         >
                           {ok ? "✓ To‘g‘ri" : "✕ Xato"}
@@ -407,61 +408,135 @@ export function SimulatorDemo() {
           )}
         </div>
 
-        {/* Right Detail Pane */}
-        <div className="bg-surface p-5 sm:p-7 dark:bg-storm-900">
-          <div className="rounded-2xl border border-line/80 bg-canvas p-5 dark:border-storm-700/70 dark:bg-storm-950/70">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-xs text-ink-muted">
-                  Kimdan:{" "}
-                  <span className="font-bold text-ink">{active.sender}</span>{" "}
-                  <span className="font-mono text-amber-700 dark:text-amber-300">
-                    &lt;{active.senderMeta}&gt;
+        {/* Right Mail/Message Inspector */}
+        <div className="bg-surface p-5 sm:p-6">
+          <div className="rounded-2xl border border-line bg-surface-inset p-5">
+            {/* Clickable Header Hotspot (From / Reply-To / SPF / DKIM) */}
+            <div className="space-y-2 border-b border-line-subtle pb-4 font-mono text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleHotspot("sender")}
+                  className={`inline-flex flex-wrap items-center gap-1.5 rounded-lg border px-2.5 py-1 text-left transition ${
+                    activeFlags.includes("sender")
+                      ? "border-status-danger bg-status-dangerBg text-status-danger"
+                      : "border-line-subtle bg-surface text-ink-primary hover:border-line-strong"
+                  }`}
+                >
+                  <Flag className="h-3 w-3 shrink-0" />
+                  <span className="text-ink-muted">From:</span>
+                  <span className="font-bold">{active.sender}</span>
+                  <span className="text-status-warn">&lt;{active.senderMeta}&gt;</span>
+                </button>
+
+                {active.spf !== "NONE" && (
+                  <button
+                    type="button"
+                    onClick={() => toggleHotspot("auth")}
+                    className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                      activeFlags.includes("auth")
+                        ? "border-status-danger bg-status-dangerBg text-status-danger"
+                        : active.spf === "FAIL"
+                        ? "border-status-danger/40 bg-status-dangerBg text-status-danger"
+                        : "border-status-safe/40 bg-status-safeBg text-status-safe"
+                    }`}
+                  >
+                    SPF: {active.spf} · DKIM: {active.dkim}
+                  </button>
+                )}
+              </div>
+
+              {active.replyTo && (
+                <p className="text-[11px] text-ink-secondary">
+                  <span className="text-ink-muted">Reply-To: </span>
+                  <span
+                    className={
+                      active.replyTo !== active.senderMeta
+                        ? "font-bold text-status-danger"
+                        : "text-ink-secondary"
+                    }
+                  >
+                    {active.replyTo}
                   </span>
                 </p>
-                <h3 className="mt-1.5 text-base font-extrabold text-ink">{active.subject}</h3>
-              </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold ${channelBadgeClass(
-                    active.channelLabel
-                  )}`}
-                >
-                  {active.channelLabel}
-                </span>
-                <span
-                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold ${difficultyBadgeClass(
-                    active.difficulty
-                  )}`}
-                >
-                  {active.difficulty}
-                </span>
-              </div>
+              )}
+
+              <h3 className="pt-1 font-sans text-base font-extrabold text-ink-primary">
+                {active.subject}
+              </h3>
             </div>
 
-            <div className="mt-4 whitespace-pre-line rounded-xl border border-line/70 bg-surface p-4 text-sm leading-6 text-ink dark:border-storm-700/60 dark:bg-storm-900/90 dark:text-storm-100">
-              {active.body}
+            {/* Sanitized Structured Body Segments (ZERO dangerouslySetInnerHTML) */}
+            <div className="mt-4 space-y-3 rounded-xl border border-line-subtle bg-surface p-4 text-sm leading-6 text-ink-secondary">
+              {active.bodySegments.map((seg, i) => (
+                <p
+                  key={i}
+                  onClick={() => toggleHotspot("urgency")}
+                  className={`cursor-pointer rounded-lg px-2 py-1 transition ${
+                    i === 1 && activeFlags.includes("urgency")
+                      ? "bg-status-warnBg text-ink-primary ring-1 ring-status-warn"
+                      : "hover:bg-surface-hover"
+                  }`}
+                  title="Shubhali bosim/shoshiltirish bo‘lsa bosib belgilang"
+                >
+                  {seg}
+                </p>
+              ))}
+
               {active.linkPreview && (
-                <div className="mt-3 rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs dark:border-amber-400/25 dark:bg-amber-400/10">
-                  <span className="font-semibold text-amber-900 dark:text-amber-200">
-                    Havola manzili:{" "}
-                  </span>
-                  <code className="break-all font-mono text-sky-800 dark:text-cyan-200">
-                    {active.linkPreview}
-                  </code>
+                <div className="relative pt-1">
+                  <a
+                    href="#safe-preview"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      toggleHotspot("link");
+                    }}
+                    onMouseEnter={() => setHoveredLink(true)}
+                    onMouseLeave={() => setHoveredLink(false)}
+                    onFocus={() => setHoveredLink(true)}
+                    onBlur={() => setHoveredLink(false)}
+                    className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition ${
+                      activeFlags.includes("link")
+                        ? "border-status-danger bg-status-dangerBg text-status-danger"
+                        : "border-cyber-cyan/40 bg-cyber-cyanSoft text-cyber-cyan hover:opacity-90"
+                    }`}
+                  >
+                    <Flag className="h-3.5 w-3.5" />
+                    {active.linkText || active.linkPreview}
+                  </a>
+
+                  {(hoveredLink || activeFlags.includes("link")) && (
+                    <div className="mt-2 rounded-lg border border-status-warn/40 bg-status-warnBg px-3 py-2 font-mono text-[11px] text-status-warn">
+                      Haqiqiy manzil (hover preview):{" "}
+                      <span className="break-all font-bold">{active.linkPreview}</span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
 
+            {/* Active Red-Flag Counter */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted">
+              <span>
+                Belgilangan xavf nuqtalari:{" "}
+                <strong className="font-mono text-ink-primary">{activeFlags.length}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowHints((v) => !v)}
+                className="inline-flex items-center gap-1.5 font-semibold text-cyber-cyan hover:underline"
+              >
+                {showHints ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                {showHints ? "Maslahatni yashirish" : "Maslahatni ko‘rsatish"}
+              </button>
+            </div>
+
             {showHints && (
-              <div className="mt-4 rounded-xl border border-line/70 bg-surface-2/40 p-3.5 dark:border-storm-700/60 dark:bg-storm-900/60">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
-                  Nimaga e’tibor berish kerak?
-                </p>
-                <ul className="mt-2 space-y-1.5 text-xs text-ink dark:text-storm-100">
+              <div className="mt-3 rounded-xl border border-line-subtle bg-surface-elevated p-3.5">
+                <ul className="space-y-1.5 text-xs text-ink-secondary">
                   {active.hints.map((h) => (
                     <li key={h} className="flex items-start gap-2">
-                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-warn" />
                       <span>{h}</span>
                     </li>
                   ))}
@@ -469,67 +544,59 @@ export function SimulatorDemo() {
               </div>
             )}
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => choose("safe")}
-                  aria-label="Xabarni xavfsiz deb belgilash"
-                  className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-extrabold transition ${
-                    userChoice === "safe"
-                      ? "border-emerald-600 bg-emerald-600 text-white shadow-sm dark:border-emerald-400 dark:bg-emerald-500/25 dark:text-emerald-100"
-                      : "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-400/35 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20"
-                  }`}
-                >
-                  <ShieldCheck className="h-4 w-4" /> OK (Xavfsiz)
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => choose("scam")}
-                  aria-label="Xabarni firibgarlik deb belgilash"
-                  className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-extrabold transition ${
-                    userChoice === "scam"
-                      ? "border-rose-600 bg-rose-600 text-white shadow-sm dark:border-rose-400 dark:bg-rose-500/25 dark:text-rose-100"
-                      : "border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-400/35 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20"
-                  }`}
-                >
-                  <ShieldAlert className="h-4 w-4" /> Not OK (Firibgarlik)
-                </button>
-              </div>
+            {/* Verdict Controls */}
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => choose("safe")}
+                aria-label="Xabarni xavfsiz deb belgilash"
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-extrabold transition ${
+                  userChoice === "safe"
+                    ? "border-status-safe bg-status-safe text-white"
+                    : "border-status-safe/40 bg-status-safeBg text-status-safe hover:opacity-90"
+                }`}
+              >
+                <ShieldCheck className="h-4 w-4" /> OK (Xavfsiz)
+              </button>
 
               <button
                 type="button"
-                onClick={() => setShowHints((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-muted transition hover:text-ink dark:border-storm-700 dark:bg-storm-900 dark:text-storm-300"
+                onClick={() => choose("scam")}
+                aria-label="Xabarni firibgarlik deb belgilash"
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-extrabold transition ${
+                  userChoice === "scam"
+                    ? "border-status-danger bg-status-danger text-white"
+                    : "border-status-danger/40 bg-status-dangerBg text-status-danger hover:opacity-90"
+                }`}
               >
-                {showHints ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                {showHints ? "Maslahatni yashirish" : "Maslahatni ko‘rsatish"}
+                <ShieldAlert className="h-4 w-4" /> Not OK (Firibgarlik)
               </button>
             </div>
 
+            {/* Instant Feedback */}
             {userChoice && (
               <div
+                aria-live="polite"
                 className={`mt-4 animate-fade-in-up rounded-xl border p-4 text-xs leading-6 ${
                   isCorrect
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-100"
-                    : "border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-400/35 dark:bg-rose-500/15 dark:text-rose-100"
+                    ? "border-status-safe/40 bg-status-safeBg text-ink-primary"
+                    : "border-status-danger/40 bg-status-dangerBg text-ink-primary"
                 }`}
               >
                 <div className="flex items-center gap-2 font-extrabold">
                   {isCorrect ? (
                     <>
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
-                      To‘g‘ri topdingiz! (+100 ball)
+                      <CheckCircle2 className="h-4 w-4 text-status-safe" />
+                      <span className="text-status-safe">To‘g‘ri topdingiz! (+100 pts)</span>
                     </>
                   ) : (
                     <>
-                      <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-300" />
-                      Ehtiyot bo‘ling — noto‘g‘ri javob.
+                      <XCircle className="h-4 w-4 text-status-danger" />
+                      <span className="text-status-danger">Ehtiyot bo‘ling — noto‘g‘ri javob.</span>
                     </>
                   )}
                 </div>
-                <p className="mt-1.5 opacity-95">{active.explanation}</p>
+                <p className="mt-1.5 text-ink-secondary">{active.explanation}</p>
               </div>
             )}
           </div>
