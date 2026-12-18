@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Eye,
+  EyeOff,
   Mail,
   MessageSquareWarning,
   RotateCcw,
@@ -195,11 +197,32 @@ const CATEGORIES: { id: Category; label: string }[] = [
   { id: "SOCIAL", label: "Social Engineering" },
 ];
 
+function channelBadgeClass(channel: string) {
+  if (channel === "Telegram") {
+    return "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-400/30 dark:bg-sky-400/15 dark:text-sky-200";
+  }
+  if (channel === "SMS") {
+    return "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-200";
+  }
+  return "border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-400/30 dark:bg-indigo-400/15 dark:text-indigo-200";
+}
+
+function difficultyBadgeClass(diff: ScenarioItem["difficulty"]) {
+  if (diff === "Qiyin") {
+    return "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-400/30 dark:bg-rose-400/15 dark:text-rose-200";
+  }
+  if (diff === "O‘rta") {
+    return "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-200";
+  }
+  return "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-400/15 dark:text-emerald-200";
+}
+
 export function SimulatorDemo() {
   const [category, setCategory] = useState<Category>("ALL");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string>(SCENARIOS[0].id);
   const [answers, setAnswers] = useState<Record<string, "scam" | "safe">>({});
+  const [showHints, setShowHints] = useState(true);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -225,6 +248,7 @@ export function SimulatorDemo() {
     const found = SCENARIOS.find((s) => s.id === id);
     return found && found.verdict === ans;
   }).length;
+  const scorePoints = correctCount * 100;
 
   function choose(ans: "scam" | "safe") {
     setAnswers((prev) => ({ ...prev, [active.id]: ans }));
@@ -238,36 +262,40 @@ export function SimulatorDemo() {
   }
 
   function channelIcon(cat: ScenarioItem["category"]) {
-    if (cat === "TELEGRAM") return <MessageSquareWarning className="h-3.5 w-3.5 text-cyan-300" />;
-    if (cat === "SMS") return <Smartphone className="h-3.5 w-3.5 text-amber-300" />;
-    if (cat === "SOCIAL") return <UserCheck className="h-3.5 w-3.5 text-emerald-300" />;
-    return <Mail className="h-3.5 w-3.5 text-sky-300" />;
+    if (cat === "TELEGRAM")
+      return <MessageSquareWarning className="h-3.5 w-3.5 text-sky-600 dark:text-cyan-300" />;
+    if (cat === "SMS")
+      return <Smartphone className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />;
+    if (cat === "SOCIAL")
+      return <UserCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />;
+    return <Mail className="h-3.5 w-3.5 text-indigo-600 dark:text-sky-300" />;
   }
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-cyan-300/20 bg-[#09172B] shadow-[0_20px_80px_rgba(0,0,0,.4)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-300/10 text-cyan-300">
+    <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-lg transition-colors dark:border-storm-700/75 dark:bg-storm-900 dark:shadow-[0_20px_70px_rgba(6,8,16,0.55)]">
+      {/* Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/80 bg-surface-2/45 px-5 py-4 dark:border-storm-700/60 dark:bg-storm-950/60">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-cyan-400/15 dark:text-cyan-300">
             <ShieldAlert className="h-4 w-4" />
           </span>
           <div>
-            <p className="text-sm font-bold text-white">Detect Scam Lab — Inbox Simulator</p>
-            <p className="text-[11px] text-slate-400">
-              Haqiqiy havolalar ochilmaydi. Har bir xabarni tahlil qiling va qaror bering.
+            <p className="text-sm font-extrabold text-ink">Detect Scam Lab — Inbox Simulator</p>
+            <p className="text-xs text-ink-muted">
+              Haqiqiy havolalar ochilmaydi. Xabarni tahlil qilib, OK (Xavfsiz) yoki Not OK (Firibgarlik) ni tanlang.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-xs font-semibold text-cyan-200">
-            Natija: {correctCount} / {answeredCount} to‘g‘ri
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800 dark:border-cyan-400/30 dark:bg-cyan-400/10 dark:text-cyan-200">
+            {scorePoints} ball · {correctCount}/{answeredCount || SCENARIOS.length}
           </span>
           {answeredCount > 0 && (
             <button
               type="button"
               onClick={resetAll}
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink transition hover:bg-surface-2 dark:border-storm-700 dark:bg-storm-800 dark:text-storm-100"
             >
               <RotateCcw className="h-3 w-3" /> Qayta
             </button>
@@ -275,17 +303,18 @@ export function SimulatorDemo() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#071222] px-5 py-3">
-        <div className="flex flex-wrap gap-1.5">
+      {/* Filter & Search Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/80 bg-canvas/70 px-5 py-3 dark:border-storm-700/60 dark:bg-storm-950/40">
+        <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
               type="button"
               onClick={() => setCategory(c.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                 category === c.id
-                  ? "bg-cyan-300 text-[#04101E]"
-                  : "border border-white/10 bg-white/[.03] text-slate-300 hover:bg-white/[.08]"
+                  ? "bg-sky-600 text-white shadow-sm dark:bg-cyan-300 dark:text-storm-950"
+                  : "border border-line bg-surface text-ink-muted hover:border-sky-400/50 hover:text-ink dark:border-storm-700/70 dark:bg-storm-900 dark:text-storm-300 dark:hover:bg-storm-800"
               }`}
             >
               {c.label}
@@ -293,22 +322,24 @@ export function SimulatorDemo() {
           ))}
         </div>
 
-        <div className="relative min-w-[210px]">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" />
+        <div className="relative min-w-[220px]">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-ink-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Mavzu yoki jo‘natuvchi..."
-            className="w-full rounded-xl border border-white/10 bg-[#050D1B] py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-cyan-300/40 focus:outline-none"
+            className="w-full rounded-xl border border-line bg-surface py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-sky-500 focus:outline-none dark:border-storm-700 dark:bg-storm-950 dark:text-storm-100 dark:focus:border-cyan-400"
           />
         </div>
       </div>
 
+      {/* Split View: Inbox List + Message Inspector */}
       <div className="grid gap-0 lg:grid-cols-[0.95fr_1.15fr]">
-        <div className="max-h-[520px] divide-y divide-white/5 overflow-y-auto border-b border-white/10 bg-[#06101F] lg:border-b-0 lg:border-r">
+        {/* Left List */}
+        <div className="max-h-[560px] divide-y divide-line/60 overflow-y-auto border-b border-line/80 bg-canvas/50 lg:border-b-0 lg:border-r dark:divide-storm-700/50 dark:border-storm-700/60 dark:bg-storm-950/55">
           {filtered.length === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-500">
+            <div className="p-6 text-center text-xs text-ink-muted">
               Qidiruv bo‘yicha xabar topilmadi.
             </div>
           ) : (
@@ -323,36 +354,46 @@ export function SimulatorDemo() {
                   onClick={() => setSelectedId(item.id)}
                   className={`flex w-full items-start gap-3 px-4 py-3.5 text-left transition ${
                     isActive
-                      ? "border-l-2 border-l-cyan-300 bg-cyan-400/10"
-                      : "hover:bg-white/[.03]"
+                      ? "border-l-[3px] border-l-sky-600 bg-sky-50/90 dark:border-l-cyan-300 dark:bg-storm-800/80"
+                      : "hover:bg-surface-2/50 dark:hover:bg-storm-900/70"
                   }`}
                 >
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#09172B]">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface dark:border-storm-700 dark:bg-storm-900">
                     {channelIcon(item.category)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-bold text-white">
+                      <span className="truncate text-xs font-extrabold text-ink">
                         {item.subject}
                       </span>
-                      <span className="shrink-0 text-[10px] text-slate-500">
+                      <span className="shrink-0 text-[10px] font-medium text-ink-muted">
                         {item.time}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate text-[11px] text-slate-400">
+                    <p className="mt-0.5 truncate text-[11px] text-ink-muted">
                       {item.sender} · {item.senderMeta}
                     </p>
-                    <div className="mt-1.5 flex items-center gap-2">
-                      <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold ${channelBadgeClass(
+                          item.channelLabel
+                        )}`}
+                      >
                         {item.channelLabel}
                       </span>
-                      <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-400">
+                      <span
+                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold ${difficultyBadgeClass(
+                          item.difficulty
+                        )}`}
+                      >
                         {item.difficulty}
                       </span>
                       {chosen && (
                         <span
-                          className={`text-[10px] font-bold ${
-                            ok ? "text-emerald-300" : "text-rose-300"
+                          className={`text-[10px] font-extrabold ${
+                            ok
+                              ? "text-emerald-700 dark:text-emerald-300"
+                              : "text-rose-700 dark:text-rose-300"
                           }`}
                         >
                           {ok ? "✓ To‘g‘ri" : "✕ Xato"}
@@ -366,94 +407,129 @@ export function SimulatorDemo() {
           )}
         </div>
 
-        <div className="p-5 sm:p-7">
-          <div className="rounded-2xl border border-white/10 bg-[#050D1B] p-5">
+        {/* Right Detail Pane */}
+        <div className="bg-surface p-5 sm:p-7 dark:bg-storm-900">
+          <div className="rounded-2xl border border-line/80 bg-canvas p-5 dark:border-storm-700/70 dark:bg-storm-950/70">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   Kimdan:{" "}
-                  <span className="font-semibold text-slate-200">{active.sender}</span>{" "}
-                  <span className="text-amber-300/90">&lt;{active.senderMeta}&gt;</span>
+                  <span className="font-bold text-ink">{active.sender}</span>{" "}
+                  <span className="font-mono text-amber-700 dark:text-amber-300">
+                    &lt;{active.senderMeta}&gt;
+                  </span>
                 </p>
-                <h3 className="mt-1.5 text-base font-bold text-white">{active.subject}</h3>
+                <h3 className="mt-1.5 text-base font-extrabold text-ink">{active.subject}</h3>
               </div>
-              <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
-                {active.channelLabel} · {active.difficulty}
-              </span>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold ${channelBadgeClass(
+                    active.channelLabel
+                  )}`}
+                >
+                  {active.channelLabel}
+                </span>
+                <span
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold ${difficultyBadgeClass(
+                    active.difficulty
+                  )}`}
+                >
+                  {active.difficulty}
+                </span>
+              </div>
             </div>
 
-            <div className="mt-4 whitespace-pre-line rounded-xl border border-white/5 bg-[#09172B]/80 p-4 text-sm leading-6 text-slate-300">
+            <div className="mt-4 whitespace-pre-line rounded-xl border border-line/70 bg-surface p-4 text-sm leading-6 text-ink dark:border-storm-700/60 dark:bg-storm-900/90 dark:text-storm-100">
               {active.body}
               {active.linkPreview && (
-                <div className="mt-3 rounded-lg border border-amber-300/20 bg-amber-400/5 px-3 py-2 text-xs">
-                  <span className="text-slate-400">Havola manzili: </span>
-                  <code className="break-all text-cyan-300">{active.linkPreview}</code>
+                <div className="mt-3 rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs dark:border-amber-400/25 dark:bg-amber-400/10">
+                  <span className="font-semibold text-amber-900 dark:text-amber-200">
+                    Havola manzili:{" "}
+                  </span>
+                  <code className="break-all font-mono text-sky-800 dark:text-cyan-200">
+                    {active.linkPreview}
+                  </code>
                 </div>
               )}
             </div>
 
-            <div className="mt-4 rounded-xl border border-white/10 bg-white/[.02] p-3.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Nimaga e’tibor berish kerak?
-              </p>
-              <ul className="mt-2 space-y-1.5 text-xs text-slate-300">
-                {active.hints.map((h) => (
-                  <li key={h} className="flex items-start gap-2">
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {showHints && (
+              <div className="mt-4 rounded-xl border border-line/70 bg-surface-2/40 p-3.5 dark:border-storm-700/60 dark:bg-storm-900/60">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
+                  Nimaga e’tibor berish kerak?
+                </p>
+                <ul className="mt-2 space-y-1.5 text-xs text-ink dark:text-storm-100">
+                  {active.hints.map((h) => (
+                    <li key={h} className="flex items-start gap-2">
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => choose("safe")}
+                  aria-label="Xabarni xavfsiz deb belgilash"
+                  className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-extrabold transition ${
+                    userChoice === "safe"
+                      ? "border-emerald-600 bg-emerald-600 text-white shadow-sm dark:border-emerald-400 dark:bg-emerald-500/25 dark:text-emerald-100"
+                      : "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-400/35 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20"
+                  }`}
+                >
+                  <ShieldCheck className="h-4 w-4" /> OK (Xavfsiz)
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => choose("scam")}
+                  aria-label="Xabarni firibgarlik deb belgilash"
+                  className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-extrabold transition ${
+                    userChoice === "scam"
+                      ? "border-rose-600 bg-rose-600 text-white shadow-sm dark:border-rose-400 dark:bg-rose-500/25 dark:text-rose-100"
+                      : "border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-400/35 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20"
+                  }`}
+                >
+                  <ShieldAlert className="h-4 w-4" /> Not OK (Firibgarlik)
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={() => choose("safe")}
-                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
-                  userChoice === "safe"
-                    ? "border-emerald-300/50 bg-emerald-400/20 text-emerald-100"
-                    : "border-emerald-300/25 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20"
-                }`}
+                onClick={() => setShowHints((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-muted transition hover:text-ink dark:border-storm-700 dark:bg-storm-900 dark:text-storm-300"
               >
-                <ShieldCheck className="h-4 w-4" /> OK (Xavfsiz)
-              </button>
-
-              <button
-                type="button"
-                onClick={() => choose("scam")}
-                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
-                  userChoice === "scam"
-                    ? "border-rose-300/50 bg-rose-400/20 text-rose-100"
-                    : "border-rose-300/25 bg-rose-400/10 text-rose-200 hover:bg-rose-400/20"
-                }`}
-              >
-                <ShieldAlert className="h-4 w-4" /> Not OK (Firibgarlik)
+                {showHints ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                {showHints ? "Maslahatni yashirish" : "Maslahatni ko‘rsatish"}
               </button>
             </div>
 
             {userChoice && (
               <div
-                className={`mt-4 rounded-xl border p-4 text-xs leading-6 ${
+                className={`mt-4 animate-fade-in-up rounded-xl border p-4 text-xs leading-6 ${
                   isCorrect
-                    ? "border-emerald-300/30 bg-emerald-400/10 text-emerald-100"
-                    : "border-rose-300/30 bg-rose-400/10 text-rose-100"
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-100"
+                    : "border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-400/35 dark:bg-rose-500/15 dark:text-rose-100"
                 }`}
               >
-                <div className="flex items-center gap-2 font-bold">
+                <div className="flex items-center gap-2 font-extrabold">
                   {isCorrect ? (
                     <>
-                      <CheckCircle2 className="h-4 w-4 text-emerald-300" />
-                      To‘g‘ri topdingiz!
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+                      To‘g‘ri topdingiz! (+100 ball)
                     </>
                   ) : (
                     <>
-                      <XCircle className="h-4 w-4 text-rose-300" />
+                      <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-300" />
                       Ehtiyot bo‘ling — noto‘g‘ri javob.
                     </>
                   )}
                 </div>
-                <p className="mt-1.5 text-slate-200">{active.explanation}</p>
+                <p className="mt-1.5 opacity-95">{active.explanation}</p>
               </div>
             )}
           </div>

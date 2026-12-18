@@ -1,43 +1,32 @@
-# CyberLearn — P25 Tashkilotlar uchun kiberxavfsizlik o‘quv portali
+# CyberAware UZ — Tashkilotlar uchun kiberxavfsizlik ta’lim platformasi
 
-DIK1305 (**P25**) individual loyihasi asosida yaratilgan to‘liq Full-Stack (**Next.js 14 App Router + TypeScript + Tailwind CSS + Prisma + PostgreSQL + Gemini AI**) platforma.
+DIK1305 (**P25**) loyihasi asosida yaratilgan Full-Stack (**Next.js 14 App Router + TypeScript + Tailwind CSS + Prisma + PostgreSQL + AI Failover**) kiberxavfsizlik ta’lim va phishing simulyatsiyasi platformasi.
 
 ## Asosiy imkoniyatlar
-- **Yashirin Admin Paneli:** Ommaviy saytda hech qanday «Admin» tugmasi yo‘q. Kirish faqat maxsus URL orqali: `/admin/sec-portal/login`
-- **Tashkilot va Unikal Taklif Havolalari + QR-kod:** Admin yangi tashkilot/jamoa uchun ishlaydigan link va QR-kod yaratadi; xodimlar pasportsiz (Ism, Familiya, Viloyat/Tuman, Bo‘lim, Lavozim, Telefon, Email + 6 xonali OTP) ro‘yxatdan o‘tadi.
-- **Parolni tiklash (Email OTP):** Unutilgan parolni elektron pochtadagi 6 xonali kod orqali tiklash.
-- **Ko‘p kanalli simulyator:** `EMAIL`, `TELEGRAM`, `SMS` ko‘rinishlari, **Hover-to-Inspect** yashirin URL tekshiruvi, **Click-the-Red-Flag** va **3 ta qiyinlik darajasi** (Oson 1b, O‘rta 2b, Qiyin 3b).
-- **Anti-Cheat va Forse-Major:** Fullscreen + `Esc` qoraytiruvchi oyna, 3x Tab-Switch → avtomatik `LOCKED` (Admin ruxsati bilan ochiladi), dinamik Email+IP **Watermark**, 15 soniyalik **Heartbeat** (svet/internet o‘chsa vaqt to‘xtab qoladi).
-- **Admin Live Monitor + ZIP Audit Log + Risk Heatmap:** Real vaqtda xodimlar IP/qurilmasini kuzatish, `.zip` audit log yuklab olish, Bo‘lim × Mavzu Xavf Xaritasi va CSV eksport.
-- **Gemini AI Agent + ZIP Savol Yuklash + QR Sertifikat:** Progressive keshli tarjima (`UZ ↔ RU ↔ EN`), AI Shaxsiy Kiber-Murabbiy, `.zip` fayldan savol import qilish va `/verify/[code]` rasmiy sertifikat sahifasi.
+- **Semantik Light / Dark Dizayn Tizimi:** «Гроза» kiberxavfsizlik rang palitrasi (`#12141F` – `#E4E6F0`) va FOUC’siz bir zumlik mavzu almashinuvi.
+- **Ko‘p kanalli simulyator (`Detect Scam Lab`):** `EMAIL`, `TELEGRAM`, `SMS` va ijtimoiy muhandislik ssenariylari, **Hover-to-Inspect** havola tekshiruvi hamda 3 ta qiyinlik darajasi.
+- **Tashkilot va Unikal Taklif Havolalari + QR-kod:** Xodimlar pasportsiz (Ism, Familiya, Viloyat/Tuman, Bo‘lim, Lavozim, Telefon, Email + 6 xonali OTP) ro‘yxatdan o‘tadi.
+- **Anti-Cheat va Forse-Major:** Fullscreen nazorati, 3x Tab-Switch blokirovkasi, dinamik Email+IP Watermark, 15 soniyalik Heartbeat.
+- **Admin Live Monitor + ZIP Audit Log + Risk Heatmap:** Real vaqtda xodimlar natijalari, `.zip` audit log, Bo‘lim × Mavzu xavf xaritasi va CSV eksport.
+- **AI Yordamchi + QR Sertifikat:** `UZ ↔ RU ↔ EN` kiber-yordamchi va `/verify/[code]` rasmiy sertifikat tekshiruvi.
 
----
+## Lokal ishga tushirish
 
-## VS Code'da 3 daqiqada ishga tushirish
-
-1. Arxivni ochib VS Code'da `cyberlearn-p25` papkasini oching.
-2. `.env.example` faylidan nusxa olib `.env` nom bilan saqlang:
-   ```bash
-   cp .env.example .env
-   ```
-3. PostgreSQL bazani ishga tushiring (Docker bilan `docker compose up -d` yoki bepul **Neon.tech** `DATABASE_URL` ni `.env` ga qo‘ying).
-4. Kutubxonalarni o‘rnating va demo bazani to‘ldiring:
+1. `.env.example` faylidan nusxa olib `.env` yarating va `DATABASE_URL` hamda `JWT_SECRET` (kamida 32 belgi) qiymatlarini kiriting.
+2. Kutubxonalarni o‘rnating va bazani sozlang:
    ```bash
    npm install
-   npx prisma db push
-   npx prisma db seed
+   npm run db:push
+   npm run db:seed
    npm run dev
    ```
+3. Avtomatik testlarni ishga tushiring:
+   ```bash
+   npm test
+   ```
 
-## Tayyor Demo Kirish Ma’lumotlari (Seed'dan keyin)
-- **Yashirin Admin Panel:** `http://localhost:3000/admin/sec-portal/login`
-  - Email: `admin@cyberlearn.uz` | Parol: `Admin123!`
-- **Bo‘sh Demo Xodim (Himoyada jonli yechib ko‘rsatish uchun):** `http://localhost:3000/login`
-  - Email: `dilshod@cyberlearn.uz` | Parol: `Xodim123!`
-- **Tayyor Taklif Havolasi:** `http://localhost:3000/invite/yangi-xodimlar-2026`
-
-## Vercel'ga bepul joylash (Taqdimot uchun)
-1. Loyihani GitHub repoga yuklang.
-2. [Neon.tech](https://neon.tech) da bepul PostgreSQL yarating va `DATABASE_URL` ni oling.
-3. [Vercel.com](https://vercel.com) da GitHub reponi ulang va Environment Variables qismiga `DATABASE_URL`, `JWT_SECRET`, `NEXT_PUBLIC_APP_URL` (hamda ixtiyoriy `GEMINI_API_KEY`, `SMTP_USER`, `SMTP_PASS`) ni kiriting.
-4. Deploy tugagach, lokal terminalda `npx prisma db push && npx prisma db seed` ni Neon bazasiga qarata bir marta yurgizing — tayyor!
+## Xavfsizlik qoidalari (Production)
+- Production muhitida `JWT_SECRET` majburiy (standart fallback o‘chirilgan).
+- Demo seed skripti production muhitida bloklangan (`ALLOW_PROD_SEED=true` qo‘lda berilmaguncha ishlamaydi).
+- Parollar `SEED_ADMIN_PASSWORD` va `SEED_EMPLOYEE_PASSWORD` muhit o‘zgaruvchilari orqali beriladi.
+- `npm run build` bazani o‘zgartirmaydi (`prisma generate && next build`). Sxema yangilash alohida `npm run db:push` orqali bajariladi.

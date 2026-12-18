@@ -13,40 +13,40 @@ const links = [
   { href: "/analytics", label: "Natijalar" },
   { href: "/certificates", label: "Sertifikatlar" },
   { href: "/about", label: "Biz haqimizda" },
-  { href: "/help", label: "Yordam" },
 ];
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+
   return (
-    <header className="sticky top-0 z-50 border-b border-cyan-300/10 bg-[#050B18]/85 backdrop-blur-2xl">
+    <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/90 backdrop-blur-2xl transition-colors dark:border-storm-700/45 dark:bg-storm-950/88">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
-          <span className="flex h-10 w-10 overflow-hidden rounded-xl border border-cyan-300/35 bg-[#0a1220] shadow-[0_0_22px_rgba(34,211,238,.18)] transition group-hover:shadow-[0_0_28px_rgba(34,211,238,.35)]">
+          <span className="flex h-10 w-10 overflow-hidden rounded-xl border border-line bg-storm-950 shadow-sm transition group-hover:scale-105 dark:border-cyan-400/35">
             <img src="/logo.jpg" alt="CyberAware UZ" className="h-full w-full object-cover" />
           </span>
           <span className="leading-tight">
-            <span className="block text-[15px] font-extrabold tracking-tight text-white">
-              CyberAware<span className="text-cyan-300">.</span>
+            <span className="block text-[15px] font-extrabold tracking-tight text-ink">
+              CyberAware<span className="text-sky-600 dark:text-cyan-300">.</span>
             </span>
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-200/70">
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
               UZ · Security Platform
             </span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Asosiy navigatsiya">
           {links.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                   active
-                    ? "bg-cyan-400/12 text-cyan-200"
-                    : "text-slate-300 hover:bg-white/5 hover:text-white"
+                    ? "bg-sky-50 text-sky-700 dark:bg-storm-800 dark:text-cyan-300"
+                    : "text-ink-muted hover:bg-surface-2/60 hover:text-ink dark:hover:bg-storm-900 dark:hover:text-storm-100"
                 }`}
               >
                 {item.label}
@@ -55,11 +55,11 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2.5 lg:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <ThemeToggle />
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-300 px-4 py-2 text-xs font-bold text-[#04101E] shadow-[0_0_25px_rgba(34,211,238,.25)] transition hover:bg-cyan-200"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-sky-700 dark:bg-cyan-300 dark:text-storm-950 dark:shadow-[0_0_22px_rgba(34,211,238,0.25)] dark:hover:bg-cyan-200"
           >
             Kabinetga kirish
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -69,7 +69,7 @@ export function SiteHeader() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-200 lg:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink lg:hidden dark:border-storm-700 dark:bg-storm-900 dark:text-storm-100"
           aria-label="Menyuni ochish"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -77,25 +77,32 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-white/10 bg-[#050B18] px-4 py-4 lg:hidden">
+        <div className="border-t border-line bg-surface px-4 py-4 lg:hidden dark:border-storm-700/60 dark:bg-storm-950">
           <div className="grid gap-1">
-            {links.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/5"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {links.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className={`rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                    active
+                      ? "bg-sky-50 text-sky-700 dark:bg-storm-800 dark:text-cyan-300"
+                      : "text-ink hover:bg-surface-2/60 dark:text-storm-100 dark:hover:bg-storm-900"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
-          <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
+          <div className="mt-3 flex items-center justify-between border-t border-line pt-3 dark:border-storm-700/60">
             <ThemeToggle />
             <Link
               href="/login"
               onClick={() => setOpen(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-300 px-4 py-2 text-xs font-bold text-[#04101E]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white dark:bg-cyan-300 dark:text-storm-950"
             >
               Kabinetga kirish
               <ArrowUpRight className="h-3.5 w-3.5" />

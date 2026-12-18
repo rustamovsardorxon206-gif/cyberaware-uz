@@ -93,7 +93,9 @@ export default function AboutPage() {
         eyebrow="BIZ HAQIMIZDA · CYBERAWARE UZ"
         title={
           <>
-            Tashkilotlar <span className="text-cyan-300">kiberxavfsizligini</span> amaliy bilim bilan mustahkamlaymiz
+            Tashkilotlar{" "}
+            <span className="text-sky-600 dark:text-cyan-300">kiberxavfsizligini</span> amaliy
+            bilim bilan mustahkamlaymiz
           </>
         }
         description="CyberAware UZ — O‘zbekistondagi davlat va xususiy tashkilotlar xodimlarini zamonaviy kiberhujumlardan himoyalanishga o‘rgatuvchi, proktoringli baholash va QR-sertifikatlashtirishga ega ta’lim platformasi."
@@ -101,33 +103,33 @@ export default function AboutPage() {
 
       <section className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
         {/* Organization Mission Hero Card */}
-        <div className="relative overflow-hidden rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-[#0B1D36] via-[#081527] to-[#050C1A] p-6 sm:p-10">
-          <div className="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl animate-pulse" />
+        <div className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-sky-50/70 via-surface to-indigo-50/60 p-6 shadow-sm sm:p-10 dark:border-storm-700/75 dark:from-storm-800/75 dark:via-storm-900 dark:to-storm-950">
+          <div className="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-sky-400/15 blur-3xl dark:bg-cyan-400/10" />
 
           <div className="relative grid items-center gap-8 lg:grid-cols-[0.75fr_1.25fr]">
             <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-              <div className="relative flex h-28 w-28 overflow-hidden rounded-3xl border border-cyan-300/40 bg-[#050D1B] shadow-[0_0_45px_rgba(34,211,238,.25)] transition duration-500 hover:scale-105">
+              <div className="relative flex h-28 w-28 overflow-hidden rounded-3xl border border-line bg-storm-950 shadow-md transition duration-500 hover:scale-105 dark:border-cyan-400/40">
                 <img src="/logo.jpg" alt="CyberAware UZ" className="h-full w-full object-cover" />
               </div>
 
-              <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-bold text-emerald-200">
+              <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-200">
                 ● CyberAware UZ · Security Awareness Platform
               </span>
-              <h2 className="mt-3 text-2xl font-black text-white">CyberAware UZ</h2>
-              <p className="mt-1 text-xs font-medium text-slate-400">
+              <h2 className="mt-3 text-2xl font-black text-ink">CyberAware UZ</h2>
+              <p className="mt-1 text-xs font-medium text-ink-muted">
                 O‘rganing · Aniqlang · Himoyalaning
               </p>
 
               <div className="mt-5 flex flex-wrap justify-center gap-2.5 lg:justify-start">
                 <Link
                   href="/simulator"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-300 px-4 py-2 text-xs font-bold text-[#04101E] transition hover:bg-cyan-200"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-sky-700 dark:bg-cyan-300 dark:text-storm-950 dark:hover:bg-cyan-200"
                 >
                   Simulyatorni sinash <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link
                   href="/organizations"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white transition hover:border-cyan-300/40"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2 text-xs font-bold text-ink transition hover:border-sky-500/40 dark:border-storm-700 dark:bg-storm-900 dark:text-storm-100"
                 >
                   Tashkilotlar uchun
                 </Link>
@@ -136,12 +138,12 @@ export default function AboutPage() {
 
             <div className="space-y-5">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300">
+                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-sky-700 dark:text-cyan-300">
                   BIZNING MISSIYAMIZ
                 </p>
-                <p className="mt-2.5 text-sm leading-7 text-slate-200">
-                  Bugungi kunda texnik himoya vositalari qanchalik kuchli bo‘lmasin, eng nozik
-                  nuqta — inson omili bo‘lib qolmoqda. <strong>CyberAware UZ</strong> tashkilotlarga
+                <p className="mt-2.5 text-sm leading-7 text-ink">
+                  Bugungi kunda texnik himoya vositalari qanchalik kuchli bo‘lmasin, eng nozik nuqta
+                  — inson omili bo‘lib qolmoqda. <strong>CyberAware UZ</strong> tashkilotlarga
                   xodimlarini phishing, ijtimoiy muhandislik va zararli havolalarni oldindan
                   aniqlashga tizimli ravishda o‘rgatish, bilimini shaffof imtihon orqali tekshirish
                   va natijani QR-sertifikat bilan tasdiqlash imkonini beradi.
@@ -152,7 +154,7 @@ export default function AboutPage() {
                 {focusAreas.map((item) => (
                   <span
                     key={item}
-                    className="rounded-xl border border-cyan-300/20 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200"
+                    className="rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink dark:border-storm-700 dark:bg-storm-900/90 dark:text-storm-100"
                   >
                     {item}
                   </span>
@@ -165,10 +167,10 @@ export default function AboutPage() {
         {/* Goals Section */}
         <div>
           <div className="mb-6">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300">
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-sky-700 dark:text-cyan-300">
               ASOSIY MAQSADLARIMIZ
             </p>
-            <h2 className="mt-1 text-2xl font-extrabold text-white">
+            <h2 className="mt-1 text-2xl font-extrabold text-ink">
               Platforma qanday muammolarni hal qiladi?
             </h2>
           </div>
@@ -178,13 +180,13 @@ export default function AboutPage() {
               return (
                 <div
                   key={g.title}
-                  className="rounded-2xl border border-white/10 bg-[#081527]/80 p-6 transition hover:border-cyan-300/35"
+                  className="rounded-2xl border border-line bg-surface p-6 shadow-sm transition hover:border-sky-500/40 dark:border-storm-700/70 dark:bg-storm-900 dark:hover:border-cyan-400/40"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-300">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-storm-800 dark:text-cyan-300">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-white">{g.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-300">{g.desc}</p>
+                  <h3 className="mt-4 text-base font-extrabold text-ink">{g.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-ink-muted">{g.desc}</p>
                 </div>
               );
             })}
@@ -194,10 +196,10 @@ export default function AboutPage() {
         {/* Audiences Section */}
         <div>
           <div className="mb-6">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300">
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-sky-700 dark:text-cyan-300">
               KIMLAR UCHUN YARATILGAN
             </p>
-            <h2 className="mt-1 text-2xl font-extrabold text-white">
+            <h2 className="mt-1 text-2xl font-extrabold text-ink">
               Har bir tashkilot uchun moslashuvchan yechim
             </h2>
           </div>
@@ -207,11 +209,11 @@ export default function AboutPage() {
               return (
                 <div
                   key={a.title}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+                  className="rounded-2xl border border-line bg-surface p-6 shadow-sm dark:border-storm-700/70 dark:bg-storm-900/80"
                 >
-                  <Icon className="h-6 w-6 text-cyan-300" />
-                  <h3 className="mt-4 text-base font-bold text-white">{a.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-400">{a.desc}</p>
+                  <Icon className="h-6 w-6 text-sky-600 dark:text-cyan-300" />
+                  <h3 className="mt-4 text-base font-extrabold text-ink">{a.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-ink-muted">{a.desc}</p>
                 </div>
               );
             })}
@@ -225,11 +227,11 @@ export default function AboutPage() {
             return (
               <div
                 key={p.title}
-                className="rounded-2xl border border-cyan-300/15 bg-[#061020] p-6"
+                className="rounded-2xl border border-line bg-surface-2/40 p-6 dark:border-storm-700/60 dark:bg-storm-900/60"
               >
-                <Icon className="h-5 w-5 text-cyan-300" />
-                <h3 className="mt-3 text-sm font-bold text-white">{p.title}</h3>
-                <p className="mt-2 text-xs leading-6 text-slate-400">{p.desc}</p>
+                <Icon className="h-5 w-5 text-sky-600 dark:text-cyan-300" />
+                <h3 className="mt-3 text-sm font-extrabold text-ink">{p.title}</h3>
+                <p className="mt-2 text-xs leading-6 text-ink-muted">{p.desc}</p>
               </div>
             );
           })}

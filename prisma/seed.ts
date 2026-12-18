@@ -4,7 +4,14 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Seeding CyberLearn P25 database...");
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_PROD_SEED !== "true") {
+    throw new Error(
+      "Refusing to run demo seed in production. Set ALLOW_PROD_SEED=true explicitly if intended."
+    );
+  }
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "DevAdmin!2026";
+  const employeePassword = process.env.SEED_EMPLOYEE_PASSWORD || "DevEmployee!2026";
+  console.log("Seeding CyberAware UZ database...");
 
   // 1. Organization
   const org = await prisma.organization.upsert({
@@ -26,7 +33,7 @@ async function main() {
   });
 
   // 3. Hidden Admin / Manager Account
-  const adminHash = await bcrypt.hash("Admin123!", 10);
+  const adminHash = await bcrypt.hash(adminPassword, 10);
   const admin = await prisma.user.upsert({
     where: { email: "admin@cyberlearn.uz" },
     update: {},
@@ -349,7 +356,7 @@ async function main() {
   });
 
   // 8. 10 Demo Employees (8 completed with 'sender_address' as weakest ~44%, 2 unstarted for live demo!)
-  const empHash = await bcrypt.hash("Xodim123!", 10);
+  const empHash = await bcrypt.hash(employeePassword, 10);
   const demoEmployees = [
     { email: "jasur@cyberlearn.uz", firstName: "Jasur", lastName: "Toshmatov", department: "Buxgalteriya", position: "Bosh hisobchi", region: "Toshkent shahri", district: "Chilonzor tumani", completed: true, senderOk: [false, false], linkOk: [true, true], fileOk: [true, true], socialOk: [true, true] },
     { email: "nilufar@cyberlearn.uz", firstName: "Nilufar", lastName: "Sodiqova", department: "Buxgalteriya", position: "Hisobchi", region: "Toshkent shahri", district: "Mirobod tumani", completed: true, senderOk: [true, false], linkOk: [false, true], fileOk: [true, true], socialOk: [true, true] },
@@ -431,9 +438,7 @@ async function main() {
   }
 
   console.log("Seed completed successfully!");
-  console.log("Hidden Admin Login: /admin/sec-portal/login -> admin@cyberlearn.uz / Admin123!");
-  console.log("Demo Unstarted Employee: /login -> dilshod@cyberlearn.uz / Xodim123!");
-  console.log("Demo Invite Link: /invite/yangi-xodimlar-2026");
+  console.log("Demo accounts seeded using SEED_ADMIN_PASSWORD / SEED_EMPLOYEE_PASSWORD env vars.");
 }
 
 main()

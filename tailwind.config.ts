@@ -10,17 +10,39 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Semantic Design Tokens (switch automatically between Light & Dark)
+        canvas: "rgb(var(--background) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        "surface-2": "rgb(var(--surface-secondary) / <alpha-value>)",
+        ink: "rgb(var(--foreground) / <alpha-value>)",
+        "ink-muted": "rgb(var(--muted-foreground) / <alpha-value>)",
+        line: "rgb(var(--border) / <alpha-value>)",
+        accent: "rgb(var(--accent) / <alpha-value>)",
+        "accent-strong": "rgb(var(--accent-strong) / <alpha-value>)",
+
+        // "Гроза" (Storm) 7-shade Cybersecurity Palette
+        storm: {
+          950: "#12141F",
+          900: "#232739",
+          800: "#383E5C",
+          700: "#4F5580",
+          500: "#7B81A8",
+          300: "#AFB4CE",
+          100: "#E4E6F0",
+        },
+
+        // Backward-compatible cyber tokens
         cyber: {
-          bg: "#0B1220",
-          surface: "#111C2E",
-          border: "#1E2D45",
+          bg: "#12141F",
+          surface: "#232739",
+          border: "#383E5C",
           cyan: "#22D3EE",
           cyanDark: "#0891B2",
-          violet: "#8B5CF6",
+          violet: "#4F5580",
           success: "#22C55E",
           warning: "#F59E0B",
           danger: "#EF4444",
-          muted: "#94A3B8",
+          muted: "#7B81A8",
         },
       },
       fontFamily: {

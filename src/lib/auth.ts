@@ -4,9 +4,19 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 
 const COOKIE_NAME = "cyberlearn_session";
-const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "cyberlearn-dev-secret-key-min-32-chars-2026"
-);
+
+function getJwtSecret(): Uint8Array {
+  const raw = process.env.JWT_SECRET?.trim();
+  if (raw && raw.length >= 16) {
+    return new TextEncoder().encode(raw);
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "FATAL: JWT_SECRET environment variable is required in production (minimum 16 characters)."
+    );
+  }
+  return new TextEncoder().encode("cyberaware-local-dev-only-secret-32chars");
+}
 
 export interface SessionPayload {
   userId: string;
@@ -37,12 +47,12 @@ export async function createSessionToken(payload: SessionPayload): Promise<strin
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(SECRET);
+    .sign(getJwtSecret());
 }
 
 export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, SECRET);
+    const { payload } = await jwtVerify(token, getJwtSecret());
     return {
       userId: String(payload.userId),
       email: String(payload.email),

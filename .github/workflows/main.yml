@@ -8,26 +8,26 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-and-check:
+  test-and-typecheck:
     runs-on: ubuntu-latest
     steps:
-      - name: Kodni yuklab olish
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Node.js 20 o'rnatish
+      - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
+          cache: 'npm'
 
-      - name: Kutubxonalarni o'rnatish
+      - name: Install dependencies
         run: npm ci
 
-      - name: Prisma Client yaratish
+      - name: Generate Prisma Client
         run: npx prisma generate
 
-      - name: Avtomatik testlarni ishga tushirish
-        run: node --test tests/p25-rules.test.mjs
+      - name: Run P25 Unit Tests
+        run: npm test
 
-      - name: TypeScript tekshiruvi
+      - name: Run TypeScript Typecheck
         run: npx tsc --noEmit

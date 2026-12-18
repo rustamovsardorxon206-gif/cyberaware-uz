@@ -10,7 +10,7 @@ interface Msg {
 }
 
 const QUICK_PROMPTS = [
-  "Sayt asoschisi kim?",
+  "Platforma haqida qisqacha",
   "Phishing xatni qanday aniqlayman?",
   "Telegram firibgarlikdan qanday himoyalanaman?",
 ];
@@ -23,7 +23,7 @@ export function AiAssistantWidget() {
     {
       role: "assistant",
       content:
-        "Salom! Men CyberAware UZ AI yordamchisiman. O‘zbek, rus yoki ingliz tilida kiberxavfsizlik, platforma yoki sayt asoschisi haqida istalgan savolingizni bering.",
+        "Salom! Men CyberAware UZ AI yordamchisiman. O‘zbek, rus yoki ingliz tilida kiberxavfsizlik yoki platforma bo‘yicha istalgan savolingizni bering.",
     },
   ]);
 
@@ -80,28 +80,30 @@ export function AiAssistantWidget() {
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {open && (
-        <div className="mb-3 flex h-[470px] w-[350px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-cyan-300/30 bg-[#071326]/95 shadow-[0_20px_70px_rgba(0,0,0,.6)] backdrop-blur-2xl">
-          <div className="flex items-center justify-between border-b border-white/10 bg-[#0A1A33] px-4 py-3.5">
+        <div className="mb-3 flex h-[470px] w-[350px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl backdrop-blur-2xl dark:border-storm-700/80 dark:bg-storm-900/95">
+          <div className="flex items-center justify-between border-b border-line bg-surface-2/60 px-4 py-3.5 dark:border-storm-700/70 dark:bg-storm-950/75">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-300/15 text-cyan-300">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-cyan-400/15 dark:text-cyan-300">
                 <Bot className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-extrabold text-white">CyberAware AI Yordamchi</p>
-                <p className="text-[10px] text-emerald-300">● UZ · RU · EN · Online</p>
+                <p className="text-xs font-extrabold text-ink">CyberAware AI Yordamchi</p>
+                <p className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  ● UZ · RU · EN · Online
+                </p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+              className="rounded-lg p-1.5 text-ink-muted transition hover:bg-surface-2 hover:text-ink dark:hover:bg-storm-800 dark:hover:text-storm-100"
               aria-label="Yopish"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-4">
+          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-canvas/50 p-4 dark:bg-storm-950/40">
             {messages.map((m, idx) => (
               <div
                 key={idx}
@@ -110,34 +112,32 @@ export function AiAssistantWidget() {
                 <div
                   className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-xs leading-5 ${
                     m.role === "user"
-                      ? "bg-cyan-300 font-semibold text-[#04101E]"
-                      : "border border-white/10 bg-[#0B1B33] text-slate-200"
+                      ? "bg-sky-600 font-semibold text-white dark:bg-cyan-300 dark:text-storm-950"
+                      : "border border-line bg-surface text-ink dark:border-storm-700/70 dark:bg-storm-900 dark:text-storm-100"
                   }`}
                 >
                   {m.content}
                 </div>
                 {m.provider && (
-                  <span className="mt-1 px-1 text-[10px] text-slate-500">
-                    {m.provider}
-                  </span>
+                  <span className="mt-1 px-1 text-[10px] text-ink-muted">{m.provider}</span>
                 )}
               </div>
             ))}
             {loading && (
-              <div className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-[#0B1B33] px-3.5 py-2 text-xs text-cyan-300">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 py-2 text-xs text-sky-700 dark:border-storm-700 dark:bg-storm-900 dark:text-cyan-300">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Javob yozilmoqda...
               </div>
             )}
           </div>
 
           {messages.length <= 2 && (
-            <div className="flex flex-wrap gap-1.5 border-t border-white/5 px-3 py-2">
+            <div className="flex flex-wrap gap-1.5 border-t border-line/70 bg-surface px-3 py-2 dark:border-storm-700/60 dark:bg-storm-900">
               {QUICK_PROMPTS.map((p) => (
                 <button
                   key={p}
                   type="button"
                   onClick={() => sendQuestion(p)}
-                  className="rounded-full border border-cyan-300/20 bg-cyan-300/5 px-2.5 py-1 text-[10px] font-medium text-cyan-200 hover:bg-cyan-300/15"
+                  className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[10px] font-semibold text-sky-800 transition hover:bg-sky-100 dark:border-cyan-400/25 dark:bg-storm-800 dark:text-cyan-200 dark:hover:bg-storm-700"
                 >
                   {p}
                 </button>
@@ -147,19 +147,19 @@ export function AiAssistantWidget() {
 
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-white/10 bg-[#050D1B] p-3"
+            className="flex items-center gap-2 border-t border-line bg-surface p-3 dark:border-storm-700/70 dark:bg-storm-950"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Savolingizni yozing..."
-              className="flex-1 rounded-xl border border-white/10 bg-[#09172A] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-cyan-300/50 focus:outline-none"
+              className="flex-1 rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-sky-500 focus:outline-none dark:border-storm-700 dark:bg-storm-900 dark:text-storm-100 dark:focus:border-cyan-400"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-300 text-[#04101E] transition hover:bg-cyan-200 disabled:opacity-50"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-white transition hover:bg-sky-700 disabled:opacity-50 dark:bg-cyan-300 dark:text-storm-950 dark:hover:bg-cyan-200"
               aria-label="Yuborish"
             >
               <Send className="h-4 w-4" />
@@ -171,9 +171,9 @@ export function AiAssistantWidget() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="group inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-[#07152B] px-4 py-3 text-xs font-extrabold text-white shadow-[0_0_30px_rgba(34,211,238,.28)] transition hover:-translate-y-0.5 hover:border-cyan-300 hover:bg-[#0B1E3B]"
+        className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-xs font-extrabold text-ink shadow-lg transition hover:-translate-y-0.5 hover:border-sky-500 hover:bg-sky-50 dark:border-cyan-400/40 dark:bg-storm-900 dark:text-storm-100 dark:shadow-[0_0_26px_rgba(34,211,238,0.22)] dark:hover:border-cyan-300 dark:hover:bg-storm-800"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-cyan-300 text-[#04101E]">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-sky-600 text-white dark:bg-cyan-300 dark:text-storm-950">
           <Sparkles className="h-4 w-4" />
         </span>
         <span>AI Yordamchi</span>

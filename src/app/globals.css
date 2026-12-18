@@ -2,88 +2,104 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   CyberAware UZ v10 — Semantic Design Tokens ("Гроза" Cybersecurity Palette)
+   Dark shades:  #12141F · #232739 · #383E5C · #4F5580 · #7B81A8 · #AFB4CE · #E4E6F0
+   Light shades: #F4F6FA · #FFFFFF · #E4E6F0 · #12141F ink (>= 4.5:1 WCAG AA)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --background: 244 246 250;        /* #F4F6FA crisp alabaster */
+  --surface: 255 255 255;           /* #FFFFFF pure card surface */
+  --surface-secondary: 228 230 240; /* #E4E6F0 Groza soft lavender-slate */
+  --foreground: 18 20 31;           /* #12141F Groza obsidian ink */
+  --muted-foreground: 79 85 128;    /* #4F5580 Groza slate-indigo */
+  --border: 205 210 228;            /* subtle high-contrast divider */
+  --accent: 2 132 199;              /* #0284C7 accessible sky-600 */
+  --accent-strong: 3 105 161;       /* #0369A1 sky-700 */
+}
+
+.dark {
+  color-scheme: dark;
+  --background: 18 20 31;           /* #12141F Groza deepest obsidian */
+  --surface: 35 39 57;              /* #232739 Groza midnight surface */
+  --surface-secondary: 56 62 92;    /* #383E5C Groza elevated slate */
+  --foreground: 228 230 240;        /* #E4E6F0 Groza crisp mist ink */
+  --muted-foreground: 175 180 206;  /* #AFB4CE Groza readable muted */
+  --border: 79 85 128;              /* #4F5580 Groza steel border */
+  --accent: 56 189 248;             /* #38BDF8 luminous sky-400 */
+  --accent-strong: 34 211 238;      /* #22D3EE cyber cyan */
+}
+
 @layer base {
+  html {
+    background-color: rgb(var(--background));
+    color: rgb(var(--foreground));
+  }
+
   body {
-    @apply bg-[#F7F9FC] text-slate-900 dark:bg-[#040B1E] dark:text-slate-100 antialiased transition-colors duration-200;
+    background-color: rgb(var(--background));
+    color: rgb(var(--foreground));
+    @apply antialiased transition-colors duration-200;
   }
 
   .dark body {
     background-image:
-      radial-gradient(circle at 18% 12%, rgba(37, 99, 235, 0.22), transparent 42%),
-      radial-gradient(circle at 82% 85%, rgba(14, 165, 233, 0.16), transparent 45%);
+      radial-gradient(circle at 16% 10%, rgba(79, 85, 128, 0.28), transparent 44%),
+      radial-gradient(circle at 84% 85%, rgba(34, 211, 238, 0.12), transparent 45%);
     background-attachment: fixed;
   }
 }
 
 @layer components {
-  /* Cobalt Liquid Glass Card */
+  /* Semantic Cyber Card */
   .cyber-card {
-    @apply rounded-[24px] border border-slate-200/80 bg-white shadow-sm transition-all duration-300 dark:border-[#60A5FA]/35 dark:backdrop-blur-2xl;
+    @apply rounded-[24px] border border-line/70 bg-surface text-ink shadow-sm transition-all duration-300 dark:border-storm-700/55 dark:bg-storm-900/90 dark:backdrop-blur-2xl;
+  }
+
+  .cyber-card:hover {
+    @apply border-sky-500/40 shadow-md dark:border-cyan-400/45;
   }
 
   .dark .cyber-card {
-    background: linear-gradient(145deg, rgba(29, 78, 216, 0.24) 0%, rgba(11, 24, 62, 0.82) 55%, rgba(5, 13, 38, 0.94) 100%);
+    background: linear-gradient(145deg, rgba(56, 62, 92, 0.42) 0%, rgba(35, 39, 57, 0.9) 55%, rgba(18, 20, 31, 0.96) 100%);
     box-shadow:
-      inset 0 1px 1px rgba(191, 219, 254, 0.45),
-      inset 0 0 26px rgba(59, 130, 246, 0.34),
-      0 14px 36px rgba(2, 6, 23, 0.72),
-      0 0 18px rgba(37, 99, 235, 0.18);
-  }
-
-  .dark .cyber-card:hover {
-    border-color: rgba(147, 197, 253, 0.55);
-    box-shadow:
-      inset 0 1px 2px rgba(219, 234, 254, 0.6),
-      inset 0 0 32px rgba(59, 130, 246, 0.48),
-      0 16px 42px rgba(2, 6, 23, 0.8),
-      0 0 26px rgba(59, 130, 246, 0.28);
+      inset 0 1px 1px rgba(228, 230, 240, 0.14),
+      0 14px 36px rgba(8, 10, 18, 0.55);
   }
 
   .cyber-input {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#38BDF8] focus:ring-2 focus:ring-[#38BDF8]/25 dark:border-[#3B82F6]/35 dark:bg-[#050D24]/85 dark:text-slate-100;
+    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 dark:border-storm-700/70 dark:bg-storm-950/90 dark:text-storm-100 dark:focus:border-cyan-400;
   }
 
   .cyber-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#38BDF8] to-[#3B82F6] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(56,189,248,0.35)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:from-cyan-400 dark:to-sky-400 dark:text-storm-950 dark:shadow-[0_0_24px_rgba(34,211,238,0.28)];
   }
 
   .cyber-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 dark:border-[#60A5FA]/35 dark:bg-[#0E1E4A]/70 dark:text-slate-100 dark:shadow-[inset_0_0_12px_rgba(59,130,246,0.22)] dark:hover:bg-[#172E6E]/80;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-sky-500/45 hover:bg-surface-2/60 dark:border-storm-700/70 dark:bg-storm-900/80 dark:text-storm-100 dark:hover:border-cyan-400/45 dark:hover:bg-storm-800/80;
   }
 
   .glass-pill-input {
-    @apply w-full rounded-full border border-[#60A5FA]/30 bg-[#0A173B]/70 px-5 py-3.5 text-sm text-white placeholder-slate-400 outline-none backdrop-blur-xl transition focus:border-[#60A5FA]/80 focus:bg-[#0F2357]/80 focus:ring-2 focus:ring-[#3B82F6]/30;
+    @apply w-full rounded-full border border-line bg-surface px-5 py-3.5 text-sm text-ink placeholder:text-ink-muted outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/25 dark:border-storm-700/70 dark:bg-storm-900/80 dark:text-storm-100 dark:placeholder:text-storm-500 dark:focus:border-cyan-400;
   }
 
-  /* Liquid Glass Icon Boxes */
   .neon-icon-box {
-    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#60A5FA]/40 text-blue-100 backdrop-blur-xl transition-all duration-200;
-    background: linear-gradient(145deg, rgba(37, 99, 235, 0.35) 0%, rgba(10, 22, 58, 0.9) 100%);
-    box-shadow:
-      inset 0 1px 1px rgba(191, 219, 254, 0.45),
-      inset 0 0 12px rgba(59, 130, 246, 0.38),
-      0 0 12px rgba(37, 99, 235, 0.25);
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-500/25 bg-sky-50 text-sky-700 transition-all duration-200 dark:border-cyan-400/30 dark:bg-storm-800/80 dark:text-cyan-300;
   }
 
   .neon-icon-box-active {
-    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#93C5FD]/80 text-white backdrop-blur-xl transition-all duration-200;
-    background: linear-gradient(145deg, rgba(59, 130, 246, 0.6) 0%, rgba(15, 35, 88, 0.95) 100%);
-    box-shadow:
-      inset 0 1px 2px rgba(219, 234, 254, 0.7),
-      inset 0 0 16px rgba(96, 165, 250, 0.6),
-      0 0 18px rgba(59, 130, 246, 0.45);
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-600 bg-sky-600 text-white shadow-md transition-all duration-200 dark:border-cyan-300/80 dark:bg-cyan-400/20 dark:text-cyan-200;
   }
 }
 
 .dark input:-webkit-autofill,
 .dark input:-webkit-autofill:hover,
-.dark input:-webkit-autofill:focus,
-.glass-pill-input:-webkit-autofill,
-.glass-pill-input:-webkit-autofill:hover,
-.glass-pill-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #08122e inset !important;
-  -webkit-text-fill-color: #f8fafc !important;
-  caret-color: #f8fafc !important;
+.dark input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #12141f inset !important;
+  -webkit-text-fill-color: #e4e6f0 !important;
+  caret-color: #e4e6f0 !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
@@ -92,144 +108,41 @@
   -webkit-user-select: none;
 }
 
-/* CyberAware public-site motion and background details */
+/* Subtle architectural grid for Hero & Intro sections */
 .cyber-grid {
-  background-image: linear-gradient(rgba(103, 232, 249, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(103, 232, 249, .055) 1px, transparent 1px);
-  background-size: 46px 46px;
+  background-image:
+    linear-gradient(rgba(79, 85, 128, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 85, 128, 0.12) 1px, transparent 1px);
+  background-size: 44px 44px;
   mask-image: linear-gradient(to bottom, black, transparent 88%);
 }
 
+.dark .cyber-grid {
+  background-image:
+    linear-gradient(rgba(175, 180, 206, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(175, 180, 206, 0.08) 1px, transparent 1px);
+}
+
+/* Purposeful micro-animations */
 @keyframes cyber-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cyber-float { animation: cyber-float 6s ease-in-out infinite; }
+  .cyber-float { animation: cyber-float 5.5s ease-in-out infinite; }
+  .animate-fade-in-up { animation: fade-in-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
 }
 
 summary::-webkit-details-marker { display: none; }
 
-
-/* Full Light Mode support when ThemeToggle switches off .dark on <html> */
-html:not(.dark) {
-  color-scheme: light;
-}
-
-html:not(.dark) body {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-}
-
-html:not(.dark) .cyber-grid {
-  background-image:
-    linear-gradient(rgba(2, 132, 199, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(2, 132, 199, 0.08) 1px, transparent 1px);
-}
-
-/* Main dark shell & section backgrounds -> crisp light surfaces */
-html:not(.dark) [class*="bg-[#050B18]"],
-html:not(.dark) [class*="bg-[#040B1E]"],
-html:not(.dark) [class*="bg-[#030814]"],
-html:not(.dark) [class*="bg-[#06101F]"],
-html:not(.dark) [class*="bg-[#071222]"] {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-}
-
-html:not(.dark) header[class*="bg-[#050B18"] {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
-}
-
-html:not(.dark) footer[class*="bg-[#030814]"] {
-  background-color: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
-}
-
-/* Dark cards & panels -> clean white cards */
-html:not(.dark) [class*="bg-[#09172A]"],
-html:not(.dark) [class*="bg-[#09172B]"],
-html:not(.dark) [class*="bg-[#081528]"],
-html:not(.dark) [class*="bg-[#071326]"],
-html:not(.dark) [class*="bg-[#07152B]"],
-html:not(.dark) [class*="bg-[#0A1A33]"],
-html:not(.dark) [class*="bg-[#0B1B33]"],
-html:not(.dark) [class*="bg-[#050D1B]"],
-html:not(.dark) [class*="bg-[#081326]"],
-html:not(.dark) [class*="bg-[#0B1220]"],
-html:not(.dark) [class*="from-[#0B1D36]"],
-html:not(.dark) [class*="from-[#0A1E38]"],
-html:not(.dark) [class*="from-[#0A1D36]"],
-html:not(.dark) [class*="bg-white/["] {
-  background-image: none !important;
-  background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06) !important;
-}
-
-html:not(.dark) [class*="bg-[#050D1B]"] {
-  background-color: #f8fafc !important;
-}
-
-/* Text contrast in Light Mode */
-html:not(.dark) .text-white {
-  color: #0f172a !important;
-}
-
-html:not(.dark) .text-slate-100,
-html:not(.dark) .text-slate-200 {
-  color: #1e293b !important;
-}
-
-html:not(.dark) .text-slate-300 {
-  color: #334155 !important;
-}
-
-html:not(.dark) .text-slate-400 {
-  color: #475569 !important;
-}
-
-html:not(.dark) .text-cyan-200,
-html:not(.dark) .text-cyan-300 {
-  color: #0284c7 !important;
-}
-
-html:not(.dark) .text-emerald-200,
-html:not(.dark) .text-emerald-300 {
-  color: #047857 !important;
-}
-
-html:not(.dark) .text-amber-200,
-html:not(.dark) .text-amber-300 {
-  color: #b45309 !important;
-}
-
-html:not(.dark) .text-rose-200,
-html:not(.dark) .text-rose-300 {
-  color: #be123c !important;
-}
-
-/* Preserve white text on solid gradient primary buttons */
-html:not(.dark) .cyber-btn-primary,
-html:not(.dark) .cyber-btn-primary * {
-  color: #ffffff !important;
-}
-
-/* Borders in Light Mode */
-html:not(.dark) [class*="border-white/"] {
-  border-color: rgba(15, 23, 42, 0.12) !important;
-}
-
-html:not(.dark) [class*="border-cyan-300/"] {
-  border-color: rgba(2, 132, 199, 0.25) !important;
-}
-
-/* Inputs in Light Mode */
-html:not(.dark) input,
-html:not(.dark) textarea,
-html:not(.dark) select {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: rgba(15, 23, 42, 0.2) !important;
+/* Safe Light-Mode fallback ONLY for legacy dark-authored secondary pages (never overrides semantic tokens) */
+html:not(.dark) [data-legacy-surface="true"] {
+  background-color: rgb(var(--surface));
+  color: rgb(var(--foreground));
 }
