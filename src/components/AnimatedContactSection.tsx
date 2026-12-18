@@ -88,7 +88,7 @@ export function AnimatedContactSection() {
 
  <div className="relative grid gap-8 lg:grid-cols-[0.95fr_1.15fr]">
  <div>
- <span className="inline-flex items-center gap-2 rounded-full border border-sky-200 dark:border-cyan-400/30 bg-sky-600 text-white dark:bg-cyan-300 dark:text-storm-950/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-cyan-200">
+ <span className="inline-flex items-center gap-2 rounded-full border border-sky-200 dark:border-cyan-400/30 bg-[#E3F2FD] text-[#0066E6] dark:bg-[#0B4394]/40 dark:text-cyan-300 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-cyan-200">
  <Sparkles className="h-3.5 w-3.5 animate-pulse" /> Aloqa va hamkorlik
  </span>
  <h2 className="mt-4 text-2xl font-black text-ink dark:text-storm-100 sm:text-3xl">

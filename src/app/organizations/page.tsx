@@ -48,7 +48,7 @@ export default function OrganizationsPage() {
  key={c.title}
  className="rounded-2xl border border-line dark:border-storm-700/70 bg-surface dark:bg-storm-900 p-6 sm:p-7"
  >
- <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-600 text-white dark:bg-cyan-300 dark:text-storm-950/10 text-sky-700 dark:text-cyan-300">
+ <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E3F2FD] text-[#0066E6] dark:bg-[#0B4394]/40 dark:text-cyan-300 text-sky-700 dark:text-cyan-300">
  <Icon className="h-5 w-5" />
  </span>
  <h2 className="mt-4 text-lg font-bold text-ink dark:text-storm-100">{c.title}</h2>
@@ -60,7 +60,7 @@ export default function OrganizationsPage() {
 
  <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-sky-200 dark:border-cyan-400/25 bg-gradient-to-r from-[#0A1D36] to-[#081526] p-6 sm:p-8">
  <div className="flex items-start gap-3">
- <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-600 text-white dark:bg-cyan-300 dark:text-storm-950/10 text-sky-700 dark:text-cyan-300">
+ <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E3F2FD] text-[#0066E6] dark:bg-[#0B4394]/40 dark:text-cyan-300 text-sky-700 dark:text-cyan-300">
  <Building2 className="h-5 w-5" />
  </span>
  <div>
